@@ -4,15 +4,22 @@ import asyncio
 import importlib.metadata
 import time
 from collections.abc import Awaitable, Callable
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from typing import Any
 
+import httpx2
 from mcp import Client, StdioServerParameters
 from mcp.client.stdio import stdio_client
+from mcp.client.streamable_http import streamable_http_client
 from pydantic import BaseModel
 
 from mcp_interop_lab import __version__
-from mcp_interop_lab.classification import classify_exception, sanitize_error
+from mcp_interop_lab.classification import (
+    classify_exception,
+    classify_observed_http,
+    sanitize_error,
+)
 from mcp_interop_lab.models import (
     AccessStatus,
     CatalogItem,
@@ -90,9 +97,29 @@ async def _collect_catalog(client: Client, result: ProbeResult) -> None:
     )
 
 
-def _transport_for(target: Target) -> str | Any:
+def _transport_for(
+    target: Target,
+    timeout_seconds: float,
+    http_observation: dict[str, Any],
+) -> Any:
     if target.transport is TransportKind.HTTP:
-        return target.address
+
+        @asynccontextmanager
+        async def observed_http_transport() -> Any:
+            async def capture_response(response: httpx2.Response) -> None:
+                http_observation["status_code"] = response.status_code
+                http_observation["content_type"] = response.headers.get("content-type")
+
+            async with httpx2.AsyncClient(
+                timeout=timeout_seconds,
+                event_hooks={"response": [capture_response]},
+            ) as http_client, streamable_http_client(
+                target.address,
+                http_client=http_client,
+            ) as streams:
+                yield streams
+
+        return observed_http_transport()
     parameters = StdioServerParameters(
         command=target.address,
         args=target.args,
@@ -103,6 +130,7 @@ def _transport_for(target: Target) -> str | Any:
 
 async def probe_target(target: Target, timeout_seconds: float = 10.0) -> ProbeResult:
     started_wall = time.perf_counter()
+    http_observation: dict[str, Any] = {}
     result = ProbeResult(
         target=target,
         started_at=datetime.now(UTC),
@@ -112,7 +140,7 @@ async def probe_target(target: Target, timeout_seconds: float = 10.0) -> ProbeRe
     try:
         async with asyncio.timeout(timeout_seconds):
             async with Client(
-                _transport_for(target),
+                _transport_for(target, timeout_seconds, http_observation),
                 read_timeout_seconds=timeout_seconds,
                 mode="auto",
             ) as client:
@@ -138,7 +166,45 @@ async def probe_target(target: Target, timeout_seconds: float = 10.0) -> ProbeRe
                 )
                 await _collect_catalog(client, result)
     except Exception as error:
-        values, observation = classify_exception(error)
+        observed_status = http_observation.get("status_code")
+        observed_content_type = http_observation.get("content_type")
+        media_type = (observed_content_type or "").split(";", 1)[0].strip().lower()
+        supported_media = media_type in {"application/json", "text/event-stream"}
+        if observed_status is not None and (
+            not 200 <= observed_status < 300 or not supported_media
+        ):
+            values, observation = classify_observed_http(
+                observed_status,
+                observed_content_type,
+                error,
+            )
+        else:
+            values, observation = classify_exception(error)
+            if (
+                observed_status is not None
+                and 200 <= observed_status < 300
+                and values["reachability"] is ReachabilityStatus.UNKNOWN
+            ):
+                values = {
+                    "reachability": ReachabilityStatus.REACHABLE,
+                    "protocol": ProtocolStatus.INVALID_JSONRPC,
+                    "access": AccessStatus.OPEN,
+                    "confidence": Confidence.PROBABLE,
+                }
+                observation = Observation(
+                    stage="protocol",
+                    category="invalid_jsonrpc",
+                    message=sanitize_error(error),
+                )
+            if observed_status is not None:
+                result.observations.append(
+                    Observation(
+                        stage="http",
+                        category=f"http_{observed_status}",
+                        message=f"Observed Content-Type {observed_content_type or '<missing>'}.",
+                        status_code=observed_status,
+                    )
+                )
         for key, value in values.items():
             setattr(result, key, value)
         result.observations.append(observation)

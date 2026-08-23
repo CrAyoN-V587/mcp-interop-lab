@@ -2,7 +2,7 @@
 
 `mcp-interop-lab` 是一个面向本地开发与小团队的 MCP 部署兼容性实验室。它通过可控故障夹具和只读探测，把“连不上 MCP”拆分为可达性、协议、访问、契约和宿主集成问题，并保存可比较的证据。
 
-> 当前状态：`0.1.0` CLI 核心路径可运行；真实 stdio fixture 已通过，HTTP 故障夹具、历史和漂移检测正在继续实现。
+> 当前状态：`0.1.0` CLI 核心路径可运行；真实 stdio/HTTP fixture、SQLite 历史、语义 diff 与 JSON/JUnit 报告均已通过自动化测试。
 
 ## 为什么不是另一个 Inspector
 
@@ -37,7 +37,18 @@ python -m venv .venv
 .\.venv\Scripts\mcp-lab check http://127.0.0.1:8000/mcp `
   --format json `
   --output artifacts\probe.json
+.\.venv\Scripts\mcp-lab check http://127.0.0.1:8000/mcp `
+  --database artifacts\history.sqlite3 `
+  --name local-server
+.\.venv\Scripts\mcp-lab diff local-server `
+  --database artifacts\history.sqlite3
+.\.venv\Scripts\mcp-lab check http://127.0.0.1:8000/mcp `
+  --format junit `
+  --output artifacts\probe.xml
+.\.venv\Scripts\mcp-lab clean
 ```
+
+`diff` 只比较协议协商成功且目录契约有效的快照。失败探测仍会保存在历史中，但不会被误判成“所有工具被删除”；同一 `--name` 指向多个端点时会要求改用唯一名称。`clean` 只删除带有本工具所有权标记的产物目录，不会清理碰巧同名的普通文件夹。
 
 运行验证：
 
@@ -61,6 +72,18 @@ confidence   : confirmed
 
 失败时附带有限、脱敏且可复现的证据；`unknown` 不会被计作宕机。
 
+## 本机环境建议
+
+当前 Windows 环境已经具备完成 MVP 所需的 Python、Git 和 Node.js。下一阶段最值得补的是 GitHub CLI；其余工具按场景安装，不需要为了“完整技术栈”一次性堆满环境：
+
+- **建议现在安装：** [GitHub CLI](https://cli.github.com/)，用于直接查看 Actions、Issue、Release 和仓库状态；当前本机尚未安装 `gh`。
+- **建议随后安装：** [uv](https://docs.astral.sh/uv/getting-started/installation/)，用于更快地创建、同步和锁定 Python 环境；当前 `venv + pip` 已能工作，因此不阻塞开发。
+- **已经足够：** Python 3.12.7。项目要求 Python 3.12+；Python 3.14 适合以后作为兼容性验证项，不建议现在替换可工作的主环境。
+- **已经安装：** Node.js 24.19.0、npm/npx 11.17.0，可运行官方 MCP Inspector。Codex 隔离终端若找不到命令，重启终端刷新 `PATH`，或临时使用 `C:\Program Files\nodejs\npx.cmd`，无需重装。
+- **暂不需要：** [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/)。等项目进入多服务编排、网络故障注入或 Linux 容器 CI 复现时再安装。
+
+更具体的用途和验收命令见[本机环境说明](docs/local-environment.md)。
+
 ## 文档
 
 - [项目状态](PROJECT.md)
@@ -68,6 +91,7 @@ confidence   : confirmed
 - [需求与竞品研究](docs/research.md)
 - [架构与状态模型](docs/architecture.md)
 - [关键决策](docs/decisions/0001-fixture-driven-observatory.md)
+- [本机环境说明](docs/local-environment.md)
 
 ## 许可证
 

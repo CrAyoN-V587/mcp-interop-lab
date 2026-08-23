@@ -2,6 +2,37 @@
 
 本文件记录可验收阶段，不记录逐命令流水账。最新阶段始终放在最上方。
 
+## 2026-08-24 02:05 — 阶段 3：HTTP 故障归因、历史与语义 diff
+
+状态：已完成，等待提交与推送。
+
+完成：
+
+- 建立真实 Streamable HTTP fixture，覆盖健康、401、404、429、503、HTML、非法 JSON-RPC 和响应头后超时；
+- 通过响应 hook 保留实际 HTTP 状态和 content type，同时让成功 2xx 响应后的真实协议异常优先参与分类；
+- 实现 SQLite 运行历史、observation 与 tools/resources/prompts 目录快照；
+- 实现目录新增、删除和语义变化 diff，保留 `prefixItems` 的位置语义；
+- 实现 JSON diff 和 JUnit 探测报告；
+- 失败探测不参与目录 diff；同名不同端点不会交叉比较；
+- `clean` 只删除带项目所有权标记的产物目录，拒绝未标记目录；
+- 完成 Terra high 只读审阅并修复全部 P1 问题。
+
+验证：
+
+- `python -m pytest -q -p no:cacheprovider`：`39 passed in 8.38s`；
+- `python -m ruff check --no-cache .`：`All checks passed`；
+- 真实 CLI 测试同时生成 JUnit、SQLite 和产物所有权标记；
+- 回归测试证明失败运行不会产生“全部删除”的假 diff，且同名不同端点会被拒绝。
+
+审阅后保留的 P2 增强项：
+
+- 增加真实 2025 legacy-only fixture；
+- 增加 402、403、407 的真实 HTTP route；
+- 增加 Windows 超时子进程回收断言；
+- 增加 Windows/Linux GitHub Actions。
+
+下一步唯一动作：实现 legacy-only stdio fixture，证明 SDK auto 模式从 2026 discover 回退到 2025 initialize。
+
 ## 2026-08-24 01:37 — 阶段 2：可运行 CLI 与真实 stdio 探测
 
 状态：已完成，等待提交与推送。

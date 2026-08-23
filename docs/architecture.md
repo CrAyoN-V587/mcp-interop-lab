@@ -37,8 +37,8 @@ Transport 和协议时代是两个独立维度；HTTP 成功不能推导协议�
 
 ## 核心对象
 
-- `Target`：名称、transport、URL 或 command、headers 的环境变量引用。
-- `ProbeProfile`：timeout、目录范围、重试策略；默认不调用业务工具。
+- `Target`：显示名称、transport、URL 或 command、参数和工作目录。
+- 探测参数：当前包含全流程 timeout；默认不重试，也不调用业务工具。
 - `ProbeRun`：时间、探针版本、结果、各阶段耗时、有限证据。
 - `CatalogSnapshot`：协议时代、server identity、capabilities、规范化目录。
 - `Observation`：一次阶段的原始事实，例如 HTTP 状态或 JSON-RPC error。
@@ -66,17 +66,16 @@ SQLite 首版只需要：
 - `observations`：阶段、类别、证据摘要；
 - `catalog_items`：run、kind、name、规范化 JSON。
 
-语义比较忽略对象键顺序和工具列表顺序，关注新增、删除、类型、required、default、description 等变化。只在保存快照时生成一次稳定 fingerprint 作为索引；不反复验证哈希，也不建立签名链。
+语义比较忽略对象键顺序，且把 `required`、`enum`、`allOf`、`anyOf`、`oneOf` 视为顺序无关；`prefixItems` 等具有位置语义的数组保留原始顺序。比较关注新增、删除、类型、required、default、description 等变化。只有可达、协议协商成功、访问开放且契约有效的快照参与 diff；失败运行仍保留历史，但不会被解释为目录清空。同一显示名如果对应多个 transport identity，则拒绝自动交叉比较。只在保存快照时生成一次稳定 fingerprint 作为索引；不反复验证哈希，也不建立签名链。
 
 ## 退出码
 
 | 代码 | 含义 |
 | --- | --- |
-| 0 | 协议健康或明确的受认证保护状态 |
+| 0 | 协议与目录检查成功 |
 | 2 | 使用方式或配置错误 |
 | 3 | 访问受限，需要调用方决定是否接受 |
 | 4 | 不可达、timeout 或服务端错误 |
 | 5 | 协议/契约无效或发生不允许的漂移 |
 
 JSON/JUnit 会保留更具体状态，exit code 只服务自动化分支。
-

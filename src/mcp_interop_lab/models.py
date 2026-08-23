@@ -64,6 +64,12 @@ class Confidence(StrEnum):
 class OutputFormat(StrEnum):
     TERMINAL = "terminal"
     JSON = "json"
+    JUNIT = "junit"
+
+
+class DiffOutputFormat(StrEnum):
+    TERMINAL = "terminal"
+    JSON = "json"
 
 
 class Target(BaseModel):

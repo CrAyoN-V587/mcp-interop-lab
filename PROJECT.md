@@ -10,11 +10,11 @@
 
 一句话目标：为 Windows 本地开发和小团队提供 fixture 驱动的 MCP 部署兼容性诊断、契约快照与漂移检测工具。
 
-当前阶段：CLI 核心与真实 stdio 探测已完成，开始补 HTTP 故障夹具与持久化。
+当前阶段：HTTP/stdio 探测、SQLite 历史、语义 diff 与机器报告已完成，进入 legacy 兼容和 CI 加固。
 
-下一步唯一动作：实现本地 HTTP 故障夹具，验证认证、限流、非 MCP 和服务端错误分类。
+下一步唯一动作：实现 legacy-only stdio fixture，证明 2026 discover 失败后可以回退 2025 initialize。
 
-最近验证：15 个测试通过；Ruff 通过；真实 stdio fixture 协商到 MCP 2026-07-28 并列出 3 类目录。
+最近验证：39 个测试通过；Ruff 通过；真实 HTTP/stdio fixture、SQLite、语义 diff 和 CLI JUnit 路径通过。
 
 ## 问题和价值
 
@@ -51,18 +51,18 @@
 ## 成功标准
 
 - [x] 一条命令能检查 HTTP 或 stdio target，并输出稳定状态、协议时代和阶段耗时。
-- [ ] 401/403、429、5xx、timeout、not-MCP、invalid JSON-RPC 与 process exit 不会被混为同一失败。
+- [x] 401、429、5xx、timeout、not-MCP、invalid JSON-RPC 与 process exit 不会被混为同一失败；403/402/407 尚待真实 route 补证。
 - [ ] 正常 2026/2025 夹具均能发现目录，且默认不调用业务工具。
-- [ ] 相邻快照能报告工具新增、删除和 schema 变化。
-- [ ] JSON/JUnit 输出可供自动化使用，失败状态返回明确 exit code。
+- [x] 相邻有效快照能报告工具新增、删除和 schema 变化，失败运行不会制造假删除。
+- [x] JSON/JUnit 输出可供自动化使用，失败状态返回明确 exit code。
 - [ ] Windows 本地完整测试通过，README 提供可复制演示。
 
 ## 计划
 
 - [x] 1. 调研现有工具、官方协议变化和真实故障需求。
 - [x] 2. 固定定位、分层状态模型和非目标。
-- [ ] 3. 实现 fixture 驱动的 HTTP/stdio 探测与分类器（stdio 与分类器完成，HTTP 夹具待补）。
-- [ ] 4. 增加快照持久化、语义 diff 和机器报告。
+- [x] 3. 实现 fixture 驱动的 HTTP/stdio 探测与分类器。
+- [x] 4. 增加快照持久化、语义 diff 和机器报告。
 - [ ] 5. 完成审阅、测试、公开 README 和复盘。
 
 ## 技术和环境
@@ -85,6 +85,8 @@
 - `mcp-lab` CLI、分层 Pydantic 模型和官方 SDK v2 探测器；
 - 终端/JSON 输出、明确 exit code 与项目 artifacts 清理入口；
 - 真实 stdio fixture 和 15 个自动化测试。
+- 真实 HTTP 故障 fixture、SQLite 历史、语义 diff、JSON/JUnit 报告；
+- 审阅后修复成功 HTTP 掩盖协议错误、失败快照假删除、同名端点混比和越界清理。
 
 当前阻塞：
 
@@ -92,11 +94,11 @@
 
 下一步：
 
-- 实现本地 HTTP 故障夹具并验证实际 SDK 异常形态。
+- 实现 legacy-only stdio fixture，并补真实 402/403/407 route 与跨平台 CI。
 
 未提交修改：
 
-- 阶段 2 代码、测试与文档，待提交。
+- 阶段 3 代码、测试与文档，待提交。
 
 ## 关键决策
 
@@ -116,16 +118,19 @@
 | 2026-08-24 | CLI/模型/分类单元测试 | `python -m pytest -q -p no:cacheprovider` | 15 passed |
 | 2026-08-24 | 代码检查 | `python -m ruff check --no-cache .` | All checks passed |
 | 2026-08-24 | 真实 stdio 探测 | `mcp-lab check ... --transport stdio --format json` | 2026-07-28；tools/resources/prompts 各 1 |
+| 2026-08-24 | HTTP、历史、diff、报告完整测试 | `python -m pytest -q -p no:cacheprovider` | 39 passed |
+| 2026-08-24 | 阶段 3 代码检查 | `python -m ruff check --no-cache .` | All checks passed |
 
 ## 暂停检查点
 
 - 当前分支：`main`，跟踪 `origin/main`。
-- 最近稳定提交：`f8590df`（阶段 1，已推送）；阶段 2 尚未提交。
+- 最近稳定提交：`57c8ef1`（阶段 2，已推送）；阶段 3 尚未提交。
 - 不能丢失的本地数据：无，项目只包含可重建的源码与文档。
-- 临时假设：官方 SDK v2 的自动协商 API 可满足两代协议；安装后以实际 API 测试修正。
-- 恢复时第一步：读取本文件和 `docs/PROGRESS.md`，运行完整测试，然后实现 HTTP 故障夹具。
+- 临时假设：官方 SDK v2 的 auto 模式能在 modern discover 失败后回退 legacy initialize；下一夹具必须以真实消息序列验证。
+- 恢复时第一步：读取本文件和 `docs/PROGRESS.md`，运行完整测试，然后实现 legacy-only stdio fixture。
 
 ## 已知限制和后续
 
 - 当前只有 Windows + Python 3.12 证据，尚未建立 Linux CI。
 - 真实 OAuth 登录与宿主客户端自动对照不进入首个里程碑。
+- 本机环境建议见 `docs/local-environment.md`：优先安装 GitHub CLI，其次可选 uv；Node 已安装，Docker 暂不需要。

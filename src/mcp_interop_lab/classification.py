@@ -85,6 +85,36 @@ def classify_http_status(status_code: int) -> dict[str, Any]:
     return {**common, "access": AccessStatus.UNKNOWN, "confidence": Confidence.UNKNOWN}
 
 
+def classify_observed_http(
+    status_code: int,
+    content_type: str | None,
+    error: BaseException,
+) -> tuple[dict[str, Any], Observation]:
+    message = sanitize_error(error)
+    media_type = (content_type or "").split(";", 1)[0].strip().lower()
+    if 200 <= status_code < 300 and media_type not in {
+        "application/json",
+        "text/event-stream",
+    }:
+        values = {
+            "reachability": ReachabilityStatus.REACHABLE,
+            "protocol": ProtocolStatus.NOT_MCP,
+            "access": AccessStatus.OPEN,
+            "contract": ContractStatus.NOT_CHECKED,
+            "confidence": Confidence.CONFIRMED,
+        }
+        category = "unexpected_content_type"
+    else:
+        values = classify_http_status(status_code)
+        category = f"http_{status_code}"
+    return values, Observation(
+        stage="connect",
+        category=category,
+        message=message,
+        status_code=status_code,
+    )
+
+
 def classify_exception(error: BaseException) -> tuple[dict[str, Any], Observation]:
     status_code = find_http_status(error)
     message = sanitize_error(error)
