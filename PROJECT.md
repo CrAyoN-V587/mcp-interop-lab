@@ -10,11 +10,11 @@
 
 一句话目标：为 Windows 本地开发和小团队提供 fixture 驱动的 MCP 部署兼容性诊断、契约快照与漂移检测工具。
 
-当前阶段：研究和架构已收敛，开始建立可执行 MVP。
+当前阶段：CLI 核心与真实 stdio 探测已完成，开始补 HTTP 故障夹具与持久化。
 
-下一步唯一动作：实现可控 HTTP/stdio 夹具与分层状态分类测试。
+下一步唯一动作：实现本地 HTTP 故障夹具，验证认证、限流、非 MCP 和服务端错误分类。
 
-最近验证：本机 Python 3.12.7、Git 2.55.0 可用；GitHub CLI 未安装。
+最近验证：15 个测试通过；Ruff 通过；真实 stdio fixture 协商到 MCP 2026-07-28 并列出 3 类目录。
 
 ## 问题和价值
 
@@ -50,7 +50,7 @@
 
 ## 成功标准
 
-- [ ] 一条命令能检查 HTTP 或 stdio target，并输出稳定状态、协议时代和阶段耗时。
+- [x] 一条命令能检查 HTTP 或 stdio target，并输出稳定状态、协议时代和阶段耗时。
 - [ ] 401/403、429、5xx、timeout、not-MCP、invalid JSON-RPC 与 process exit 不会被混为同一失败。
 - [ ] 正常 2026/2025 夹具均能发现目录，且默认不调用业务工具。
 - [ ] 相邻快照能报告工具新增、删除和 schema 变化。
@@ -61,7 +61,7 @@
 
 - [x] 1. 调研现有工具、官方协议变化和真实故障需求。
 - [x] 2. 固定定位、分层状态模型和非目标。
-- [ ] 3. 实现 fixture 驱动的 HTTP/stdio 探测与分类器。
+- [ ] 3. 实现 fixture 驱动的 HTTP/stdio 探测与分类器（stdio 与分类器完成，HTTP 夹具待补）。
 - [ ] 4. 增加快照持久化、语义 diff 和机器报告。
 - [ ] 5. 完成审阅、测试、公开 README 和复盘。
 
@@ -82,18 +82,21 @@
 - 竞品与需求调研；
 - 项目定位、MVP 范围和状态模型草案；
 - 工具链与 Git 身份检查。
+- `mcp-lab` CLI、分层 Pydantic 模型和官方 SDK v2 探测器；
+- 终端/JSON 输出、明确 exit code 与项目 artifacts 清理入口；
+- 真实 stdio fixture 和 15 个自动化测试。
 
 当前阻塞：
 
-- GitHub CLI 未安装；计划使用已登录的 GitHub 页面创建仓库，然后用 Git 推送。
+- 无。
 
 下一步：
 
-- 实现确定性故障夹具和分类器测试。
+- 实现本地 HTTP 故障夹具并验证实际 SDK 异常形态。
 
 未提交修改：
 
-- 首阶段文档与工程骨架。
+- 阶段 2 代码、测试与文档，待提交。
 
 ## 关键决策
 
@@ -110,17 +113,19 @@
 | --- | --- | --- | --- |
 | 2026-08-24 | 本机工具链 | `python --version`、`git --version` | Python 3.12.7、Git 2.55.0 |
 | 2026-08-24 | Git 提交身份 | 全局配置检查 | `CrAyoN-V587` 与 GitHub noreply 邮箱 |
+| 2026-08-24 | CLI/模型/分类单元测试 | `python -m pytest -q -p no:cacheprovider` | 15 passed |
+| 2026-08-24 | 代码检查 | `python -m ruff check --no-cache .` | All checks passed |
+| 2026-08-24 | 真实 stdio 探测 | `mcp-lab check ... --transport stdio --format json` | 2026-07-28；tools/resources/prompts 各 1 |
 
 ## 暂停检查点
 
-- 当前分支：尚未初始化。
-- 最近稳定提交：无。
+- 当前分支：`main`，跟踪 `origin/main`。
+- 最近稳定提交：`f8590df`（阶段 1，已推送）；阶段 2 尚未提交。
 - 不能丢失的本地数据：无，项目只包含可重建的源码与文档。
 - 临时假设：官方 SDK v2 的自动协商 API 可满足两代协议；安装后以实际 API 测试修正。
-- 恢复时第一步：读取本文件和 `docs/PROGRESS.md`，运行完整测试。
+- 恢复时第一步：读取本文件和 `docs/PROGRESS.md`，运行完整测试，然后实现 HTTP 故障夹具。
 
 ## 已知限制和后续
 
 - 当前只有 Windows + Python 3.12 证据，尚未建立 Linux CI。
 - 真实 OAuth 登录与宿主客户端自动对照不进入首个里程碑。
-

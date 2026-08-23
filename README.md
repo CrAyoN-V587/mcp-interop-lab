@@ -2,7 +2,7 @@
 
 `mcp-interop-lab` 是一个面向本地开发与小团队的 MCP 部署兼容性实验室。它通过可控故障夹具和只读探测，把“连不上 MCP”拆分为可达性、协议、访问、契约和宿主集成问题，并保存可比较的证据。
 
-> 当前状态：研究与设计完成，CLI MVP 正在实现。可执行命令会随第一个代码里程碑补充。
+> 当前状态：`0.1.0` CLI 核心路径可运行；真实 stdio fixture 已通过，HTTP 故障夹具、历史和漂移检测正在继续实现。
 
 ## 为什么不是另一个 Inspector
 
@@ -16,13 +16,34 @@
 
 默认只执行发现与目录查询，**不会调用业务工具**。
 
-## 预期使用
+## 安装
+
+当前实测环境为 Windows 11 + Python 3.12.7。官方 MCP Python SDK v2 支持 Python 3.10+；项目选择 3.12 作为当前最低版本，待本机具备 Python 3.14 后再补验证。
 
 ```powershell
-mcp-lab check http://127.0.0.1:8000/mcp
-mcp-lab check --stdio python tests/fixtures/legacy_server.py
-mcp-lab diff --target local-demo
-mcp-lab report --format junit --output artifacts/results.xml
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -e ".[dev]"
+```
+
+重复执行安装命令会更新缺失项，不需要删除已有环境。
+
+## 使用
+
+```powershell
+.\.venv\Scripts\mcp-lab check http://127.0.0.1:8000/mcp
+.\.venv\Scripts\mcp-lab check .\.venv\Scripts\python.exe `
+  --transport stdio `
+  --arg tests\fixtures\healthy_stdio_server.py
+.\.venv\Scripts\mcp-lab check http://127.0.0.1:8000/mcp `
+  --format json `
+  --output artifacts\probe.json
+```
+
+运行验证：
+
+```powershell
+.\.venv\Scripts\python -m pytest -q -p no:cacheprovider
+.\.venv\Scripts\python -m ruff check --no-cache .
 ```
 
 ## 核心输出
@@ -51,4 +72,3 @@ confidence   : confirmed
 ## 许可证
 
 [MIT](LICENSE)
-

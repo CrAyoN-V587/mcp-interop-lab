@@ -2,9 +2,41 @@
 
 本文件记录可验收阶段，不记录逐命令流水账。最新阶段始终放在最上方。
 
+## 2026-08-24 01:37 — 阶段 2：可运行 CLI 与真实 stdio 探测
+
+状态：已完成，等待提交与推送。
+
+完成：
+
+- 建立 `src` Python 包、`pyproject.toml` 和 `mcp-lab` 命令；
+- 使用官方 MCP Python SDK 2.0.0 的 `Client(..., mode="auto")`；
+- 支持 HTTP URL 与 stdio command，两者共用自动协议协商；
+- 只读分页收集 tools、resources 和 prompts，不调用业务工具；
+- 实现 reachability、protocol、access、contract、integration 与 confidence 分层模型；
+- 实现 401/403、402、407、429、5xx、404/415、timeout、DNS、TLS、进程退出等分类；
+- 输出终端表格或 JSON，并提供适合自动化的 exit code；
+- 错误摘要对 Authorization/Bearer 值做最小脱敏；
+- 提供 `clean` 命令清理本项目生成的 `artifacts`。
+
+验证：
+
+- `.\.venv\Scripts\python -m pytest -q -p no:cacheprovider`：`15 passed in 1.93s`；
+- `.\.venv\Scripts\python -m ruff check --no-cache .`：`All checks passed`；
+- 真实 stdio fixture：协商 `2026-07-28`，tools/resources/prompts 各发现 1 项，exit code 0；
+- 不可达 HTTP 目标：在限定时间内归类为 `timeout`，PowerShell `$LASTEXITCODE` 为 4；
+- `mcp-lab version` 和 `mcp-lab --help` 实际可运行。
+
+遇到并解决：
+
+- 首次依赖安装在 Windows 文件占用时只完成部分包；停止占用进程后重复同一幂等安装，并用实际 `import mcp` 验收为 2.0.0；
+- 沙箱不能创建 `.ruff_cache`，因此检查显式使用 `--no-cache`，没有为此修改项目逻辑；
+- 首轮 stdio 断言错误地把资源 URI 当作资源 name；查看真实 SDK 结果后修正验收，而不是修改正确输出。
+
+下一步唯一动作：实现本地 HTTP 故障夹具，验证真实 HTTP 状态和响应形态的分类。
+
 ## 2026-08-24 01:15 — 阶段 1：研究与工程边界
 
-状态：已完成，等待提交。
+状态：已完成并提交推送（`f8590df`）。
 
 完成：
 
@@ -28,4 +60,3 @@
 - 本机没有 GitHub CLI，远程仓库将通过已登录页面创建。
 
 下一步唯一动作：实现最小 HTTP/stdio 故障夹具和分层分类测试。
-
