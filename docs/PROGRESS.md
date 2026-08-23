@@ -2,6 +2,28 @@
 
 本文件记录可验收阶段，不记录逐命令流水账。最新阶段始终放在最上方。
 
+## 2026-08-24 02:10 — 阶段 4：legacy 回退、完整访问状态与跨平台 CI
+
+状态：已完成，等待提交与推送。
+
+完成：
+
+- 新增纯标准库 legacy-only stdio fixture，避免未来 SDK server 默认行为掩盖兼容性；
+- 证明 auto 模式先发 `server/discover`，收到 method-not-found 后回退 `initialize` 并协商 `2025-11-25`；
+- legacy fixture 的 tools/resources/prompts 均可列出，轨迹中不存在 `tools/call`；
+- 新增真实 HTTP 402、403、407 route，分别归因为 payment、auth 和 proxy-auth；
+- 新增整体 timeout 后 stdio 子进程回收测试，并在当前 Windows 环境通过；
+- 新增 GitHub Actions，在 Windows 与 Ubuntu 的 Python 3.12 上运行完整测试和 Ruff。
+
+验证：
+
+- `python -m pytest -q -p no:cacheprovider`：`44 passed in 12.79s`；
+- `python -m ruff check --no-cache .`：`All checks passed`；
+- legacy 消息序列：`server/discover`、`initialize`、`notifications/initialized`；
+- Windows timeout fixture 的 PID 在探测返回后已不存在。
+
+下一步唯一动作：推送本阶段并确认 GitHub Actions 的 Windows/Ubuntu 两项运行结果。
+
 ## 2026-08-24 02:05 — 阶段 3：HTTP 故障归因、历史与语义 diff
 
 状态：已完成，等待提交与推送。

@@ -10,11 +10,11 @@
 
 一句话目标：为 Windows 本地开发和小团队提供 fixture 驱动的 MCP 部署兼容性诊断、契约快照与漂移检测工具。
 
-当前阶段：HTTP/stdio 探测、SQLite 历史、语义 diff 与机器报告已完成，进入 legacy 兼容和 CI 加固。
+当前阶段：legacy 自动回退、完整 HTTP 访问状态和跨平台 CI 已实现，等待远程 CI 验收。
 
-下一步唯一动作：实现 legacy-only stdio fixture，证明 2026 discover 失败后可以回退 2025 initialize。
+下一步唯一动作：推送阶段 4，确认 GitHub Actions 的 Windows/Ubuntu 两项运行结果。
 
-最近验证：39 个测试通过；Ruff 通过；真实 HTTP/stdio fixture、SQLite、语义 diff 和 CLI JUnit 路径通过。
+最近验证：44 个测试通过；Ruff 通过；legacy 回退消息序列和 Windows 超时子进程回收通过。
 
 ## 问题和价值
 
@@ -52,7 +52,7 @@
 
 - [x] 一条命令能检查 HTTP 或 stdio target，并输出稳定状态、协议时代和阶段耗时。
 - [x] 401、429、5xx、timeout、not-MCP、invalid JSON-RPC 与 process exit 不会被混为同一失败；403/402/407 尚待真实 route 补证。
-- [ ] 正常 2026/2025 夹具均能发现目录，且默认不调用业务工具。
+- [x] 正常 2026/2025 夹具均能发现目录，且轨迹证明默认不调用业务工具。
 - [x] 相邻有效快照能报告工具新增、删除和 schema 变化，失败运行不会制造假删除。
 - [x] JSON/JUnit 输出可供自动化使用，失败状态返回明确 exit code。
 - [ ] Windows 本地完整测试通过，README 提供可复制演示。
@@ -87,6 +87,7 @@
 - 真实 stdio fixture 和 15 个自动化测试。
 - 真实 HTTP 故障 fixture、SQLite 历史、语义 diff、JSON/JUnit 报告；
 - 审阅后修复成功 HTTP 掩盖协议错误、失败快照假删除、同名端点混比和越界清理。
+- legacy-only stdio fixture、402/403/407 route、Windows 子进程回收测试和双平台 CI。
 
 当前阻塞：
 
@@ -94,11 +95,11 @@
 
 下一步：
 
-- 实现 legacy-only stdio fixture，并补真实 402/403/407 route 与跨平台 CI。
+- 推送阶段 4，并确认 GitHub Actions 的 Windows/Ubuntu 运行结果。
 
 未提交修改：
 
-- 阶段 3 代码、测试与文档，待提交。
+- 阶段 4 代码、测试与文档，待提交。
 
 ## 关键决策
 
@@ -120,14 +121,16 @@
 | 2026-08-24 | 真实 stdio 探测 | `mcp-lab check ... --transport stdio --format json` | 2026-07-28；tools/resources/prompts 各 1 |
 | 2026-08-24 | HTTP、历史、diff、报告完整测试 | `python -m pytest -q -p no:cacheprovider` | 39 passed |
 | 2026-08-24 | 阶段 3 代码检查 | `python -m ruff check --no-cache .` | All checks passed |
+| 2026-08-24 | legacy、访问状态与子进程回收 | `python -m pytest -q -p no:cacheprovider` | 44 passed |
+| 2026-08-24 | 阶段 4 代码检查 | `python -m ruff check --no-cache .` | All checks passed |
 
 ## 暂停检查点
 
 - 当前分支：`main`，跟踪 `origin/main`。
-- 最近稳定提交：`57c8ef1`（阶段 2，已推送）；阶段 3 尚未提交。
+- 最近稳定提交：`d8c3391`（阶段 3，已推送）；阶段 4 尚未提交。
 - 不能丢失的本地数据：无，项目只包含可重建的源码与文档。
-- 临时假设：官方 SDK v2 的 auto 模式能在 modern discover 失败后回退 legacy initialize；下一夹具必须以真实消息序列验证。
-- 恢复时第一步：读取本文件和 `docs/PROGRESS.md`，运行完整测试，然后实现 legacy-only stdio fixture。
+- 临时假设：GitHub Actions 的 Ubuntu runner 对 stdio timeout 回收行为与 Windows 一致；以首次 CI 结果修正。
+- 恢复时第一步：读取本文件和 `docs/PROGRESS.md`，查看最新 Actions 结果；若通过，开始 Inspector 对照或打磨 0.1 演示。
 
 ## 已知限制和后续
 

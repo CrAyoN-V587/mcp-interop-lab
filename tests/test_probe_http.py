@@ -27,6 +27,9 @@ class FaultHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:  # noqa: N802 - required by BaseHTTPRequestHandler
         routes = {
             "/auth": 401,
+            "/forbidden": 403,
+            "/payment": 402,
+            "/proxy-auth": 407,
             "/rate-limited": 429,
             "/server-error": 503,
             "/missing": 404,
@@ -58,6 +61,8 @@ class FaultHandler(BaseHTTPRequestHandler):
         self.send_response(status)
         if status == 401:
             self.send_header("WWW-Authenticate", 'Bearer realm="fixture"')
+        if status == 407:
+            self.send_header("Proxy-Authenticate", 'Basic realm="fixture"')
         self.send_header("Content-Length", "0")
         self.end_headers()
 
@@ -103,6 +108,9 @@ def wait_until_listening(process: subprocess.Popen[str], port: int) -> None:
     ("path", "expected_access", "expected_protocol", "expected_exit"),
     [
         ("auth", AccessStatus.AUTH_REQUIRED, ProtocolStatus.UNKNOWN, 3),
+        ("forbidden", AccessStatus.AUTH_REQUIRED, ProtocolStatus.UNKNOWN, 3),
+        ("payment", AccessStatus.PAYMENT_REQUIRED, ProtocolStatus.UNKNOWN, 3),
+        ("proxy-auth", AccessStatus.PROXY_AUTH_REQUIRED, ProtocolStatus.UNKNOWN, 3),
         ("rate-limited", AccessStatus.RATE_LIMITED, ProtocolStatus.UNKNOWN, 3),
         ("server-error", AccessStatus.SERVER_ERROR, ProtocolStatus.UNKNOWN, 4),
         ("missing", AccessStatus.OPEN, ProtocolStatus.NOT_MCP, 5),

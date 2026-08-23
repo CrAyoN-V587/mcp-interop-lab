@@ -1,8 +1,10 @@
 # MCP Interop Lab
 
+[![CI](https://github.com/CrAyoN-V587/mcp-interop-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/CrAyoN-V587/mcp-interop-lab/actions/workflows/ci.yml)
+
 `mcp-interop-lab` 是一个面向本地开发与小团队的 MCP 部署兼容性实验室。它通过可控故障夹具和只读探测，把“连不上 MCP”拆分为可达性、协议、访问、契约和宿主集成问题，并保存可比较的证据。
 
-> 当前状态：`0.1.0` CLI 核心路径可运行；真实 stdio/HTTP fixture、SQLite 历史、语义 diff 与 JSON/JUnit 报告均已通过自动化测试。
+> 当前状态：`0.1.0` CLI 核心路径可运行；现代与 legacy stdio、HTTP 故障、SQLite 历史、语义 diff 与 JSON/JUnit 报告均已通过自动化测试。
 
 ## 为什么不是另一个 Inspector
 
@@ -15,6 +17,8 @@
 - MCP 直接探测正常而 Codex/VS Code 等宿主失败时，能否保留对照证据。
 
 默认只执行发现与目录查询，**不会调用业务工具**。
+
+自动兼容路径已经由独立 legacy-only fixture 验证：客户端先尝试 2026 `server/discover`，收到 method-not-found 后回退 2025 `initialize`，随后只列出目录。fixture 的消息轨迹测试会断言没有出现 `tools/call`。
 
 ## 安装
 
