@@ -12,12 +12,16 @@
 | Node.js 24.19.0 | 已有 | 官方 MCP Inspector | 无需重装 |
 | npm/npx 11.17.0 | 已有 | 临时运行 Inspector 等 Node CLI | 无需升级追新 |
 
-Codex 启动的隔离终端可能没有继承新安装的 Node `PATH`。先重启终端或 Codex；仍不可见时用以下绝对路径确认，不应重复安装 Node：
+Codex 启动的隔离终端可能没有继承新安装的 Node `PATH`。先重启终端或 Codex；仍不可见时把已安装目录只加入**当前 PowerShell 进程**，不应重复安装 Node：
 
 ```powershell
-& "C:\Program Files\nodejs\node.exe" --version
-& "C:\Program Files\nodejs\npx.cmd" --version
+$env:Path = "C:\Program Files\nodejs;$env:Path"
+node --version
+npx --version
+npx --yes @modelcontextprotocol/inspector --cli --help
 ```
+
+只用绝对路径启动 `npx.cmd` 还不够：npm 的安装脚本仍会从 `PATH` 查找 `node`。本项目已用上述方式实际运行 Inspector 2.3.0，无需修改系统级环境变量。
 
 ## 建议现在安装
 

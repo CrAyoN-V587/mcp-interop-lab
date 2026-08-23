@@ -33,6 +33,14 @@ python -m venv .venv
 
 ## 使用
 
+最快演示（约 1 分钟）会依次探测现代与 legacy fixture、保存两个相同快照并确认没有漂移：
+
+```powershell
+.\scripts\demo.ps1
+```
+
+也可以逐条运行：
+
 ```powershell
 .\.venv\Scripts\mcp-lab check http://127.0.0.1:8000/mcp
 .\.venv\Scripts\mcp-lab check .\.venv\Scripts\python.exe `
@@ -96,6 +104,8 @@ confidence   : confirmed
 - [架构与状态模型](docs/architecture.md)
 - [关键决策](docs/decisions/0001-fixture-driven-observatory.md)
 - [本机环境说明](docs/local-environment.md)
+- [0.1 项目复盘](docs/retrospective.md)
+- [版本变更](CHANGELOG.md)
 
 ## 许可证
 

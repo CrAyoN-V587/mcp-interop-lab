@@ -1,6 +1,6 @@
 # MCP Interop Lab
 
-状态：进行中  
+状态：0.1 MVP 已完成，继续迭代
 类型：P3 Agent  
 开始日期：2026-08-24  
 最近更新：2026-08-24  
@@ -10,11 +10,11 @@
 
 一句话目标：为 Windows 本地开发和小团队提供 fixture 驱动的 MCP 部署兼容性诊断、契约快照与漂移检测工具。
 
-当前阶段：legacy 自动回退、完整 HTTP 访问状态和跨平台 CI 已实现，等待远程 CI 验收。
+当前阶段：0.1 的实现、审阅、演示、干净安装和跨平台 CI 均已验收，等待版本标记。
 
-下一步唯一动作：推送阶段 4，确认 GitHub Actions 的 Windows/Ubuntu 两项运行结果。
+下一步唯一动作：提交推送阶段 5，并创建、推送 `v0.1.0` 标签。
 
-最近验证：44 个测试通过；Ruff 通过；legacy 回退消息序列和 Windows 超时子进程回收通过。
+最近验证：44 个测试和 Ruff 通过；GitHub Actions Windows/Ubuntu 成功；Inspector 2.3.0 对照和全新 venv 安装成功。
 
 ## 问题和价值
 
@@ -51,11 +51,11 @@
 ## 成功标准
 
 - [x] 一条命令能检查 HTTP 或 stdio target，并输出稳定状态、协议时代和阶段耗时。
-- [x] 401、429、5xx、timeout、not-MCP、invalid JSON-RPC 与 process exit 不会被混为同一失败；403/402/407 尚待真实 route 补证。
+- [x] 401/403、402、407、429、5xx、timeout、not-MCP、invalid JSON-RPC 与 process exit 有独立证据和状态。
 - [x] 正常 2026/2025 夹具均能发现目录，且轨迹证明默认不调用业务工具。
 - [x] 相邻有效快照能报告工具新增、删除和 schema 变化，失败运行不会制造假删除。
 - [x] JSON/JUnit 输出可供自动化使用，失败状态返回明确 exit code。
-- [ ] Windows 本地完整测试通过，README 提供可复制演示。
+- [x] Windows 本地完整测试、Windows/Ubuntu CI 通过，README 提供已实际运行的一键演示。
 
 ## 计划
 
@@ -63,7 +63,7 @@
 - [x] 2. 固定定位、分层状态模型和非目标。
 - [x] 3. 实现 fixture 驱动的 HTTP/stdio 探测与分类器。
 - [x] 4. 增加快照持久化、语义 diff 和机器报告。
-- [ ] 5. 完成审阅、测试、公开 README 和复盘。
+- [x] 5. 完成审阅、测试、公开 README 和复盘。
 
 ## 技术和环境
 
@@ -88,6 +88,7 @@
 - 真实 HTTP 故障 fixture、SQLite 历史、语义 diff、JSON/JUnit 报告；
 - 审阅后修复成功 HTTP 掩盖协议错误、失败快照假删除、同名端点混比和越界清理。
 - legacy-only stdio fixture、402/403/407 route、Windows 子进程回收测试和双平台 CI。
+- 官方 Inspector 外部对照、一键演示、干净 wheel 安装和 0.1 复盘。
 
 当前阻塞：
 
@@ -95,11 +96,11 @@
 
 下一步：
 
-- 推送阶段 4，并确认 GitHub Actions 的 Windows/Ubuntu 运行结果。
+- 提交阶段 5 并标记 `v0.1.0`；随后只选择一个 0.2 方向进入开发。
 
 未提交修改：
 
-- 阶段 4 代码、测试与文档，待提交。
+- 阶段 5 测试加固、演示与文档，待提交。
 
 ## 关键决策
 
@@ -123,17 +124,21 @@
 | 2026-08-24 | 阶段 3 代码检查 | `python -m ruff check --no-cache .` | All checks passed |
 | 2026-08-24 | legacy、访问状态与子进程回收 | `python -m pytest -q -p no:cacheprovider` | 44 passed |
 | 2026-08-24 | 阶段 4 代码检查 | `python -m ruff check --no-cache .` | All checks passed |
+| 2026-08-24 | 0.1 最终本地测试 | `python -m pytest -q -p no:cacheprovider` | 44 passed |
+| 2026-08-24 | 跨平台 CI | Actions run `32657249360` | Windows/Ubuntu success |
+| 2026-08-24 | 官方 Inspector 对照 | Inspector 2.3.0 `tools/list` | modern/legacy fixture 均成功 |
+| 2026-08-24 | 干净安装 | 全新临时 venv 执行 `pip install .`、`mcp-lab version` | wheel 构建成功，输出 0.1.0 |
 
 ## 暂停检查点
 
 - 当前分支：`main`，跟踪 `origin/main`。
-- 最近稳定提交：`d8c3391`（阶段 3，已推送）；阶段 4 尚未提交。
+- 最近稳定提交：`25f5372`（阶段 4，已推送）；阶段 5 尚未提交。
 - 不能丢失的本地数据：无，项目只包含可重建的源码与文档。
-- 临时假设：GitHub Actions 的 Ubuntu runner 对 stdio timeout 回收行为与 Windows 一致；以首次 CI 结果修正。
-- 恢复时第一步：读取本文件和 `docs/PROGRESS.md`，查看最新 Actions 结果；若通过，开始 Inspector 对照或打磨 0.1 演示。
+- 临时假设：0.2 优先考虑多目标配置，但尚未写入范围；必须先比较 host 对照证据与批量运行的作品集价值。
+- 恢复时第一步：读取本文件、`docs/PROGRESS.md` 和 `docs/retrospective.md`，确认工作区状态与 `v0.1.0` 标签，再为 0.2 只选择一个成功标准。
 
 ## 已知限制和后续
 
-- 当前只有 Windows + Python 3.12 证据，尚未建立 Linux CI。
+- 当前本地证据为 Windows + Python 3.12；远程 CI 已覆盖 Windows/Ubuntu Python 3.12，尚未建立多 Python 版本矩阵。
 - 真实 OAuth 登录与宿主客户端自动对照不进入首个里程碑。
 - 本机环境建议见 `docs/local-environment.md`：优先安装 GitHub CLI，其次可选 uv；Node 已安装，Docker 暂不需要。

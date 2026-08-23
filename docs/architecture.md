@@ -35,6 +35,8 @@ Transport 和协议时代是两个独立维度；HTTP 成功不能推导协议�
 
 `confidence` 独立表示证据强度：`confirmed`、`probable`、`unknown`。它不是健康分数。
 
+首版把 HTTP 401 和 403 都归入 `auth_required`，其含义是“访问受认证或授权条件限制”：403 也可能表示身份已知但 scope/策略不足，而不一定是尚未登录。两者都会返回访问受限的 exit code 3，证据中仍保留实际 HTTP 状态。
+
 ## 核心对象
 
 - `Target`：显示名称、transport、URL 或 command、参数和工作目录。

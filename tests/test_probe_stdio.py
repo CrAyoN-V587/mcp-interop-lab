@@ -72,8 +72,14 @@ async def test_legacy_stdio_fixture_falls_back_from_discover_to_initialize(tmp_p
     assert [resource.name for resource in result.catalog.resources] == ["legacy_status"]
     assert [prompt.name for prompt in result.catalog.prompts] == ["legacy_greeting"]
     methods = trace.read_text(encoding="utf-8").splitlines()
-    assert methods[:3] == ["server/discover", "initialize", "notifications/initialized"]
-    assert "tools/call" not in methods
+    assert methods == [
+        "server/discover",
+        "initialize",
+        "notifications/initialized",
+        "tools/list",
+        "resources/list",
+        "prompts/list",
+    ]
 
 
 @pytest.mark.asyncio
@@ -87,10 +93,11 @@ async def test_stdio_timeout_reaps_child_process(tmp_path) -> None:
             address=sys.executable,
             args=[str(fixture), str(pid_file)],
         ),
-        timeout_seconds=0.5,
+        timeout_seconds=2,
     )
 
     assert result.reachability is ReachabilityStatus.TIMEOUT, result.error
+    assert pid_file.is_file(), "stdio fixture did not start before the probe timeout"
     process_id = int(pid_file.read_text(encoding="utf-8"))
     deadline = time.monotonic() + 3
     while process_exists(process_id) and time.monotonic() < deadline:

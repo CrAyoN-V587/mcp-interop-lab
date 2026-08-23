@@ -2,9 +2,34 @@
 
 本文件记录可验收阶段，不记录逐命令流水账。最新阶段始终放在最上方。
 
+## 2026-08-24 02:27 — 阶段 5：0.1 演示、外部对照与发布收尾
+
+状态：已完成，等待提交、推送与 `v0.1.0` 标签。
+
+完成：
+
+- Terra high 再次只读复审阶段 4：无 P0/P1，提出的轨迹与慢 runner 两项 P2 已修复；
+- legacy 测试现在断言完整消息集合只能包含协商与 tools/resources/prompts list；
+- stdio timeout 启动窗口从 0.5 秒调至 2 秒，并区分 fixture 未启动和子进程未回收；
+- 官方 Inspector 2.3.0 对现代和 legacy fixture 的 `tools/list` 均成功；
+- 找到 Inspector 首次启动失败的根因：Codex 终端 PATH 没有 Node，而非项目协议错误；
+- GitHub Actions run `32657249360` 的 Windows 与 Ubuntu job 均成功；
+- 增加一键 `scripts/demo.ps1`、CHANGELOG、复盘和本机环境说明；
+- README 演示实际运行成功，生成物由带所有权标记的 `clean` 清除；
+- 在全新临时 venv 中从项目构建并安装 wheel，`mcp-lab version` 输出 `0.1.0`。
+
+验证：
+
+- 本地：`44 passed in 14.09s`，Ruff `All checks passed`；
+- 远程：[Actions run 32657249360](https://github.com/CrAyoN-V587/mcp-interop-lab/actions/runs/32657249360) Windows/Ubuntu 均为 success；
+- Inspector：现代目录含 `echo`，legacy 目录含 `legacy_echo`；两者均未调用工具；
+- 干净安装：成功构建 `mcp_interop_lab-0.1.0-py3-none-any.whl` 并运行入口命令。
+
+下一步唯一动作：提交推送阶段 5，并创建、推送 `v0.1.0` 标签。
+
 ## 2026-08-24 02:10 — 阶段 4：legacy 回退、完整访问状态与跨平台 CI
 
-状态：已完成，等待提交与推送。
+状态：已完成并提交推送（`25f5372`）。
 
 完成：
 
@@ -26,7 +51,7 @@
 
 ## 2026-08-24 02:05 — 阶段 3：HTTP 故障归因、历史与语义 diff
 
-状态：已完成，等待提交与推送。
+状态：已完成并提交推送（`d8c3391`）。
 
 完成：
 
@@ -57,7 +82,7 @@
 
 ## 2026-08-24 01:37 — 阶段 2：可运行 CLI 与真实 stdio 探测
 
-状态：已完成，等待提交与推送。
+状态：已完成并提交推送（`57c8ef1`）。
 
 完成：
 
