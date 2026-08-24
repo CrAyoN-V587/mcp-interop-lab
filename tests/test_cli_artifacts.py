@@ -56,6 +56,41 @@ def test_clean_refuses_unmarked_directory(tmp_path) -> None:
     assert important.read_text(encoding="utf-8") == "keep"
 
 
+def test_check_does_not_adopt_preexisting_unmarked_artifacts(tmp_path) -> None:
+    artifacts = tmp_path / "artifacts"
+    artifacts.mkdir()
+    important = artifacts / "unrelated.txt"
+    important.write_text("keep", encoding="utf-8")
+    report = artifacts / "probe.json"
+
+    check_result = CliRunner().invoke(
+        app,
+        [
+            "check",
+            sys.executable,
+            "--transport",
+            "stdio",
+            "--arg",
+            str(FIXTURE),
+            "--format",
+            "json",
+            "--output",
+            str(report),
+        ],
+    )
+
+    assert check_result.exit_code == 0, check_result.output
+    assert report.is_file()
+    assert not (artifacts / ".mcp-interop-lab-artifacts").exists()
+    clean_result = CliRunner().invoke(
+        app,
+        ["clean", "--artifacts-dir", str(artifacts)],
+    )
+    assert clean_result.exit_code == 2
+    assert important.read_text(encoding="utf-8") == "keep"
+    assert report.is_file()
+
+
 def test_clean_removes_marked_directory(tmp_path) -> None:
     artifacts = tmp_path / "artifacts"
     artifacts.mkdir()

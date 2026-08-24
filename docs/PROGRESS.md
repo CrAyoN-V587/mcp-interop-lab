@@ -2,6 +2,33 @@
 
 本文件记录可验收阶段，不记录逐命令流水账。最新阶段始终放在最上方。
 
+## 2026-08-24 02:40 — 阶段 6：0.2 多目标配置回归
+
+状态：已完成并通过独立审阅，等待提交与推送。
+
+完成：
+
+- 采用 `version = 1` 的严格 TOML schema，未知字段、重复名称、非法 timeout 均拒绝；
+- 支持 HTTP/stdio target，禁止 HTTP 配置 args/cwd；
+- 相对 cwd 以配置目录解析；显式 `@python` 跨平台解析为当前解释器；
+- 新增 `mcp-lab run`，按声明顺序探测并可分别持久化到 SQLite；
+- 新增批量终端、JSON、JUnit 输出和 `5 > 4 > 3 > 0` 综合退出码；
+- 真实 modern+legacy 双目标配置通过，SQLite 保存 2 行，legacy 轨迹仅含协商与目录 list；
+- 首次公开示例失败暴露系统 Python 与 venv Python 混用，改用不歧义的 `@python` 后实际运行成功。
+- Terra high 首轮发现 transport/address 与 artifact 接管两个 P1，修复后复核确认均关闭，无新 P0/P1；
+- 新增混合批次 E2E：健康、401、404、缺失进程全部继续执行，SQLite 保存 4 行，JUnit 为 2 failures/1 skipped；
+- 既有非空且未标记的 `artifacts` 不会被接管，写入报告后 `clean` 仍拒绝删除并保留原文件。
+
+验证：
+
+- 多目标与清理边界针对性测试：`12 passed`；
+- 完整测试：`53 passed in 21.49s`；
+- Ruff：`All checks passed`；
+- `mcp-lab run --config mcp-lab.example.toml`：2 healthy、0 gated、0 failed，协议为 modern_2026 与 legacy_2025；
+- 生成的 SQLite/JSON 由所有权标记保护，并通过 `clean` 清除。
+
+下一步唯一动作：提交并推送阶段 6，确认 Windows/Ubuntu GitHub Actions。
+
 ## 2026-08-24 02:27 — 阶段 5：0.1 演示、外部对照与发布收尾
 
 状态：已完成并标记 `v0.1.0`；远程推送遇到临时 GitHub TLS 故障，提交和标签已安全保留在本地。

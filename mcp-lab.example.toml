@@ -1,0 +1,17 @@
+version = 1
+
+[[targets]]
+name = "example-modern"
+transport = "stdio"
+address = "@python"
+args = ["tests/fixtures/healthy_stdio_server.py"]
+cwd = "."
+timeout_seconds = 10
+
+[[targets]]
+name = "example-legacy"
+transport = "stdio"
+address = "@python"
+args = ["tests/fixtures/legacy_stdio_server.py"]
+cwd = "."
+timeout_seconds = 10

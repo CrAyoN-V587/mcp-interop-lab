@@ -4,7 +4,7 @@
 
 `mcp-interop-lab` 是一个面向本地开发与小团队的 MCP 部署兼容性实验室。它通过可控故障夹具和只读探测，把“连不上 MCP”拆分为可达性、协议、访问、契约和宿主集成问题，并保存可比较的证据。
 
-> 当前状态：`0.1.0` CLI 核心路径可运行；现代与 legacy stdio、HTTP 故障、SQLite 历史、语义 diff 与 JSON/JUnit 报告均已通过自动化测试。
+> 当前状态：`v0.1.0` 已形成稳定发布点；`main` 正在开发 `0.2.0.dev0`，新增严格 TOML 多目标回归。
 
 ## 为什么不是另一个 Inspector
 
@@ -33,7 +33,7 @@ python -m venv .venv
 
 ## 使用
 
-最快演示（约 1 分钟）会依次探测现代与 legacy fixture、保存两个相同快照并确认没有漂移：
+最快演示（约 1 分钟）会批量探测现代与 legacy fixture、保存两个相同快照并确认没有漂移：
 
 ```powershell
 .\scripts\demo.ps1
@@ -60,7 +60,19 @@ python -m venv .venv
 .\.venv\Scripts\mcp-lab clean
 ```
 
-`diff` 只比较协议协商成功且目录契约有效的快照。失败探测仍会保存在历史中，但不会被误判成“所有工具被删除”；同一 `--name` 指向多个端点时会要求改用唯一名称。`clean` 只删除带有本工具所有权标记的产物目录，不会清理碰巧同名的普通文件夹。
+批量回归使用版本化 TOML；仓库提供可直接运行的 [`mcp-lab.example.toml`](mcp-lab.example.toml)：
+
+```powershell
+.\.venv\Scripts\mcp-lab run `
+  --config mcp-lab.example.toml `
+  --database artifacts\history.sqlite3 `
+  --format junit `
+  --output artifacts\batch.xml
+```
+
+配置中的 `@python` 表示当前 `mcp-lab` 所在的 Python 解释器，避免虚拟环境在 Windows (`Scripts`) 与 Linux (`bin`) 的路径差异；普通 `python` 仍按系统 `PATH` 解析。首版按声明顺序执行，不引入后台调度或并发 worker。
+
+`diff` 只比较协议协商成功且目录契约有效的快照。失败探测仍会保存在历史中，但不会被误判成“所有工具被删除”；同一 `--name` 指向多个端点时会要求改用唯一名称。`clean` 只删除由本工具新建或接管的带标记产物目录，不会接管已有内容的同名文件夹；请不要在已标记的 `artifacts` 中混放需要长期保留的手工文件。
 
 运行验证：
 

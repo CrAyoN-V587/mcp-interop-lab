@@ -1,6 +1,6 @@
 # MCP Interop Lab
 
-状态：0.1 MVP 已完成，继续迭代
+状态：0.1 MVP 已完成，0.2 开发中
 类型：P3 Agent  
 开始日期：2026-08-24  
 最近更新：2026-08-24  
@@ -10,11 +10,11 @@
 
 一句话目标：为 Windows 本地开发和小团队提供 fixture 驱动的 MCP 部署兼容性诊断、契约快照与漂移检测工具。
 
-当前阶段：0.1 的实现、审阅、演示、干净安装和跨平台 CI 均已验收，本地已准备 `v0.1.0` 发布点。
+当前阶段：本地 `v0.1.0` 发布点已保存；0.2 多目标 TOML 回归已实现并通过独立审阅与完整验证。
 
-下一步唯一动作：GitHub TLS 恢复后推送 `main` 与 `v0.1.0`，确认最终 Actions。
+下一步唯一动作：提交并推送阶段 6，确认 Windows/Ubuntu GitHub Actions。
 
-最近验证：44 个测试和 Ruff 通过；GitHub Actions Windows/Ubuntu 成功；Inspector 2.3.0 对照和全新 venv 安装成功。
+最近验证：53 个测试和 Ruff 通过；Terra high 复核无 P0/P1；真实配置同时识别 modern_2026/legacy_2025。
 
 ## 问题和价值
 
@@ -64,6 +64,7 @@
 - [x] 3. 实现 fixture 驱动的 HTTP/stdio 探测与分类器。
 - [x] 4. 增加快照持久化、语义 diff 和机器报告。
 - [x] 5. 完成审阅、测试、公开 README 和复盘。
+- [x] 6. 以严格 TOML 配置运行多个已知目标，不引入后台调度。
 
 ## 技术和环境
 
@@ -89,6 +90,7 @@
 - 审阅后修复成功 HTTP 掩盖协议错误、失败快照假删除、同名端点混比和越界清理。
 - legacy-only stdio fixture、402/403/407 route、Windows 子进程回收测试和双平台 CI。
 - 官方 Inspector 外部对照、一键演示、干净 wheel 安装和 0.1 复盘。
+- 0.2 严格 TOML 配置、顺序多目标运行、聚合报告与混合状态 E2E。
 
 当前阻塞：
 
@@ -96,11 +98,11 @@
 
 下一步：
 
-- 推送本地保存的 `v0.1.0`；随后只选择一个 0.2 方向进入开发。
+- 提交并推送 0.2 阶段；确认最终双平台 CI。
 
 未提交修改：
 
-- 无；阶段 5 与发布检查点已经提交，本地标签将在本次文档提交后创建。
+- 0.2 配置、CLI、测试和文档尚未提交；完整测试已通过，不得丢弃。
 
 ## 关键决策
 
@@ -128,14 +130,17 @@
 | 2026-08-24 | 跨平台 CI | Actions run `32657249360` | Windows/Ubuntu success |
 | 2026-08-24 | 官方 Inspector 对照 | Inspector 2.3.0 `tools/list` | modern/legacy fixture 均成功 |
 | 2026-08-24 | 干净安装 | 全新临时 venv 执行 `pip install .`、`mcp-lab version` | wheel 构建成功，输出 0.1.0 |
+| 2026-08-24 | 0.2 配置与批量完整测试 | `python -m pytest -q -p no:cacheprovider` | 53 passed |
+| 2026-08-24 | 0.2 代码检查 | `python -m ruff check --no-cache .` | All checks passed |
+| 2026-08-24 | 0.2 独立复核 | Terra high 只读审阅两轮 | 两个 P1 已关闭，无 P0/P1 |
 
 ## 暂停检查点
 
 - 当前分支：`main`，跟踪 `origin/main`。
 - 最近稳定发布点：本地 `v0.1.0`（阶段 5 与本交接文档）；GitHub TLS 恢复后待推送。
 - 不能丢失的本地数据：无，项目只包含可重建的源码与文档。
-- 临时假设：0.2 优先考虑多目标配置，但尚未写入范围；必须先比较 host 对照证据与批量运行的作品集价值。
-- 恢复时第一步：读取本文件、`docs/PROGRESS.md` 和 `docs/retrospective.md`，运行 `git status` 与 `git tag --list v0.1.0`；先重试推送，再为 0.2 只选择一个成功标准。
+- 临时假设：顺序执行足以覆盖本地小团队首版；只有出现可测量耗时问题时才增加显式有限并发。
+- 恢复时第一步：读取本文件、`docs/PROGRESS.md` 和 ADR 0002，运行完整测试；确认本地 `v0.1.0` 标签后重试远端推送。
 
 ## 已知限制和后续
 

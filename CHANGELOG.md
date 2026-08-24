@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 0.2.0.dev0
+
+- Added strict, versioned TOML configuration for unique HTTP/stdio targets.
+- Added sequential multi-target runs with terminal, JSON and JUnit summaries.
+- Added combined exit severity and per-target SQLite history persistence.
+- Added portable `@python` resolution for Python servers in the active environment.
+
 ## 0.1.0 — 2026-08-24
 
 - Added read-only MCP checks for stdio and Streamable HTTP targets.

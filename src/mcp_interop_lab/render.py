@@ -7,6 +7,7 @@ from xml.etree import ElementTree
 from rich.console import Console
 from rich.table import Table
 
+from mcp_interop_lab.config import BatchRunResult
 from mcp_interop_lab.diff import CatalogDiff
 from mcp_interop_lab.models import ProbeResult
 
@@ -100,5 +101,65 @@ def render_junit(result: ProbeResult) -> str:
         )
     system_out = ElementTree.SubElement(case, "system-out")
     system_out.text = json.dumps(result.model_dump(mode="json"), ensure_ascii=False)
+    ElementTree.indent(suite)
+    return ElementTree.tostring(suite, encoding="unicode") + "\n"
+
+
+def render_batch_terminal(batch: BatchRunResult, console: Console | None = None) -> None:
+    """Render each target followed by one aggregate summary."""
+    output = console or Console()
+    for result in batch.results:
+        render_terminal(result, output)
+    summary = Table(title="MCP Interop Lab — batch summary", show_header=False)
+    summary.add_column("Metric", style="bold cyan")
+    summary.add_column("Value")
+    summary.add_row("total", str(batch.summary.total))
+    summary.add_row("healthy", str(batch.summary.healthy))
+    summary.add_row("gated", str(batch.summary.gated))
+    summary.add_row("failed", str(batch.summary.failed))
+    summary.add_row("exit code", str(batch.summary.exit_code))
+    output.print(summary)
+
+
+def render_batch_junit(batch: BatchRunResult) -> str:
+    """Render one JUnit testcase per configured target."""
+    failures = sum(result.exit_code() in {4, 5} for result in batch.results)
+    skipped = sum(result.exit_code() == 3 for result in batch.results)
+    suite = ElementTree.Element(
+        "testsuite",
+        {
+            "name": "mcp-interop-lab",
+            "tests": str(len(batch.results)),
+            "failures": str(failures),
+            "skipped": str(skipped),
+            "time": f"{sum(result.duration_ms for result in batch.results) / 1000:.6f}",
+        },
+    )
+    for result in batch.results:
+        exit_code = result.exit_code()
+        case = ElementTree.SubElement(
+            suite,
+            "testcase",
+            {
+                "classname": "mcp_interop_lab.run",
+                "name": result.target.name,
+                "time": f"{result.duration_ms / 1000:.6f}",
+            },
+        )
+        if exit_code in {4, 5}:
+            failure = ElementTree.SubElement(
+                case,
+                "failure",
+                {"type": result.protocol.value, "message": result.error or "MCP probe failed"},
+            )
+            failure.text = result.error or "See system-out for structured evidence."
+        elif exit_code == 3:
+            ElementTree.SubElement(
+                case,
+                "skipped",
+                {"message": f"MCP endpoint is gated: {result.access.value}"},
+            )
+        system_out = ElementTree.SubElement(case, "system-out")
+        system_out.text = json.dumps(result.model_dump(mode="json"), ensure_ascii=False)
     ElementTree.indent(suite)
     return ElementTree.tostring(suite, encoding="unicode") + "\n"

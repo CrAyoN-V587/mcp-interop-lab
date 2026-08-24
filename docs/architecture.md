@@ -21,6 +21,8 @@ Layered classifier ----> terminal / JSON / JUnit
 SQLite observations ----> semantic diff
 ```
 
+单目标 `check` 和 TOML 驱动的多目标 `run` 复用同一探测路径。`run` 首版按配置顺序执行，把每个结果分别写入 SQLite，再生成终端、JSON 或 JUnit 聚合；综合 exit code 取最严重的 `5 > 4 > 3 > 0`，不计算平均健康分。
+
 Transport 和协议时代是两个独立维度；HTTP 成功不能推导协议成功，认证要求也不能推导服务宕机。
 
 ## 诊断层
