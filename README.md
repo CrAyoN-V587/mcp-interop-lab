@@ -103,7 +103,7 @@ confidence   : confirmed
 - **建议现在安装：** [GitHub CLI](https://cli.github.com/)，用于直接查看 Actions、Issue、Release 和仓库状态；当前本机尚未安装 `gh`。
 - **建议随后安装：** [uv](https://docs.astral.sh/uv/getting-started/installation/)，用于更快地创建、同步和锁定 Python 环境；当前 `venv + pip` 已能工作，因此不阻塞开发。
 - **已经足够：** Python 3.12.7。项目要求 Python 3.12+；Python 3.14 适合以后作为兼容性验证项，不建议现在替换可工作的主环境。
-- **已经安装：** Node.js 24.19.0、npm/npx 11.17.0，可运行官方 MCP Inspector。Codex 隔离终端若找不到命令，重启终端刷新 `PATH`，或临时使用 `C:\Program Files\nodejs\npx.cmd`，无需重装。
+- **已经安装：** Node.js 24.19.0、npm/npx 11.17.0，可运行官方 MCP Inspector。Codex 隔离终端若找不到命令，先重启终端刷新 `PATH`；仍不可见时只为当前 PowerShell 把 `C:\Program Files\nodejs` 加入 `PATH`，无需重装。
 - **暂不需要：** [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/)。等项目进入多服务编排、网络故障注入或 Linux 容器 CI 复现时再安装。
 
 更具体的用途和验收命令见[本机环境说明](docs/local-environment.md)。

@@ -4,7 +4,7 @@
 
 ## 2026-08-24 02:40 — 阶段 6：0.2 多目标配置回归
 
-状态：已完成并通过独立审阅，等待提交与推送。
+状态：已完成、独立审阅、提交并推送（`626c1f0`）；双平台 CI 通过。
 
 完成：
 
@@ -26,12 +26,13 @@
 - Ruff：`All checks passed`；
 - `mcp-lab run --config mcp-lab.example.toml`：2 healthy、0 gated、0 failed，协议为 modern_2026 与 legacy_2025；
 - 生成的 SQLite/JSON 由所有权标记保护，并通过 `clean` 清除。
+- 远程：[Actions run 32676190588](https://github.com/CrAyoN-V587/mcp-interop-lab/actions/runs/32676190588) 的 Windows/Ubuntu job 均为 success。
 
-下一步唯一动作：提交并推送阶段 6，确认 Windows/Ubuntu GitHub Actions。
+下一步唯一动作：下次会话选择一个真实宿主故障样本，先定义最小对照证据，再决定 0.3 实现范围。
 
 ## 2026-08-24 02:27 — 阶段 5：0.1 演示、外部对照与发布收尾
 
-状态：已完成并标记 `v0.1.0`；远程推送遇到临时 GitHub TLS 故障，提交和标签已安全保留在本地。
+状态：已完成并发布 `v0.1.0`；标签和交接提交已推送，双平台 CI 通过。
 
 完成：
 
@@ -49,10 +50,11 @@
 
 - 本地：`44 passed in 14.09s`，Ruff `All checks passed`；
 - 远程：[Actions run 32657249360](https://github.com/CrAyoN-V587/mcp-interop-lab/actions/runs/32657249360) Windows/Ubuntu 均为 success；
+- 标签推送验证：[Actions run 32676193892](https://github.com/CrAyoN-V587/mcp-interop-lab/actions/runs/32676193892) Windows/Ubuntu 均为 success；
 - Inspector：现代目录含 `echo`，legacy 目录含 `legacy_echo`；两者均未调用工具；
 - 干净安装：成功构建 `mcp_interop_lab-0.1.0-py3-none-any.whl` 并运行入口命令。
 
-下一步唯一动作：GitHub TLS 恢复后推送 `main` 与 `v0.1.0`，确认最终 Actions；之后再进入 0.2。
+下一步唯一动作：已由阶段 6 完成，不再扩展 0.1。
 
 ## 2026-08-24 02:10 — 阶段 4：legacy 回退、完整访问状态与跨平台 CI
 
