@@ -81,3 +81,15 @@ python -m venv .venv
 ```
 
 同一安装命令可以重复运行；缺少依赖时补齐即可，不需要先删除环境或重复校验安装包哈希。
+
+## 0.3 证据采集不需要新增环境
+
+Host Differential Doctor 的第一步只需要现有 Python 环境和 Codex Desktop/CLI，不需要安装 Docker、数据库服务或日志平台。
+
+- Codex MCP 配置使用用户级设置；MyAttempt 不创建项目级 `.codex`；
+- 可以通过桌面端“设置 → MCP servers”添加健康 fixture；
+- 使用 `/mcp` 查看连接和目录状态；
+- CLI 用户先运行 `codex mcp --help`、`codex mcp list`，再按[官方 Codex MCP 文档](https://developers.openai.com/codex/mcp/)操作；
+- 原始截图和日志保存在被 Git 忽略的 `.local-cases/`。
+
+完整步骤见[宿主差异证据采集指南](host-evidence-guide.md)。

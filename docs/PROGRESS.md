@@ -2,6 +2,30 @@
 
 本文件记录可验收阶段，不记录逐命令流水账。最新阶段始终放在最上方。
 
+## 2026-08-27 — 阶段 7：竞品重评与 0.3 路线收窄
+
+状态：研究与设计文档已完成；0.3 代码未开始，等待用户完成证据门槛。
+
+完成：
+
+- 重新检查官方 Inspector、Conformance、MCPJam、KryptosAI/OperatorSheets Observatory、mcp-contracts、stdio guard、通用 CLI 与 Gateway；
+- 确认官方 Inspector v2 已覆盖 CLI/CI、真实 fixture、现代/旧协议、错误分类和 schema portability，通用诊断不再是清晰差异点；
+- 确认 MCPJam、KryptosAI Observatory 和 mcp-contracts 已分别覆盖跨客户端评测、漂移/历史/CI 和专业契约 diff；
+- 公开 Issue 仍证明“直接探测正常、真实宿主失败”存在，包括 Codex 会话挂起、VS Code Remote 工具未注入和宿主配置装配错误；
+- 接受 ADR 0003，将 0.3 收窄为 MCP Host Differential Doctor；
+- 新增宿主证据采集指南，规定先完成 Codex 健康基线，再收集一个真实故障；
+- 新增被 Git 忽略的 `.local-cases/`，原始日志、截图和配置不会进入普通提交；
+- 明确 0.3 不做 Dashboard、OAuth Debugger、安全评分、Registry 扫描、通用客户端模拟和宿主插件框架。
+
+验证：
+
+- 逐项检查 README、PROJECT、research、architecture、ADR 和证据指南是否区分“0.2 已实现”和“0.3 计划”；
+- Codex 配置步骤依据[官方 Codex MCP 文档](https://developers.openai.com/codex/mcp/)；
+- 实际运行指南中的直接探测命令：exit 0，modern_2026，tools/resources/prompts 各 1；随后清除 Agent 生成的临时 smoke case；
+- 本阶段没有业务代码变化，不重复运行未变化的 53 个测试。
+
+下一步唯一动作：用户按 `docs/host-evidence-guide.md` 完成 Codex 健康基线，并把 `.local-cases/baseline-codex/` 的结果路径交给 Agent。
+
 ## 2026-08-24 02:40 — 阶段 6：0.2 多目标配置回归
 
 状态：已完成、独立审阅、提交并推送（`626c1f0`）；双平台 CI 通过。

@@ -6,6 +6,7 @@
 - Added sequential multi-target runs with terminal, JSON and JUnit summaries.
 - Added combined exit severity and per-target SQLite history persistence.
 - Added portable `@python` resolution for Python servers in the active environment.
+- Documented the evidence-first 0.3 Host Differential Doctor direction without claiming it as implemented.
 
 ## 0.1.0 — 2026-08-24
 

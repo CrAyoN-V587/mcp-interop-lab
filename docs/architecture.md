@@ -1,6 +1,8 @@
 # 架构与状态模型
 
-## 最小架构
+本页明确区分已经发布的 0.2 直接探测架构和尚未实现的 0.3 宿主差异诊断。0.3 必须先取得真实案例，不能把路线图描述成现有能力。
+
+## 0.2 已实现架构
 
 ```text
 Target config
@@ -83,3 +85,60 @@ SQLite 首版只需要：
 | 5 | 协议/契约无效或发生不允许的漂移 |
 
 JSON/JUnit 会保留更具体状态，exit code 只服务自动化分支。
+
+## 0.3 计划架构：Host Differential Doctor
+
+~~~text
+User-selected host evidence
+  config excerpt / status / log excerpt / version / topology
+                    |
+                    v
+            Host observation
+                    |
+                    +------------------+
+                                       v
+Direct mcp-lab probe ----------> Differential classifier
+          |                            |
+          +--> optional Inspector -----+
+               / Conformance evidence  |
+                                       v
+                    terminal / JSON / redacted Markdown bundle
+~~~
+
+官方 Inspector 和 Conformance 是外部 oracle，不是运行时硬依赖。首版只接收用户显式提供的证据，不扫描整台机器，也不自动读取其他应用的全部日志。
+
+### 计划核心对象
+
+- HostObservation：宿主名称和版本、操作系统/远程拓扑、目标身份、观察时间、阶段和有限证据；
+- DirectObservation：复用现有 ProbeResult，增加与宿主观察关联所需的目标身份和时间差；
+- DifferentialDiagnosis：两侧事实、差异状态、证据充分度和下一步；
+- EvidenceBundle：直接结果、宿主观察、可选外部 oracle、脱敏摘要和生成版本。
+
+这些对象尚未进入代码。字段以第一份真实案例为准，不提前建立通用宿主插件接口。
+
+### 首批候选状态
+
+| 状态 | 最小证据 | 含义 |
+| --- | --- | --- |
+| host_config_failure | 宿主在启动前明确拒绝配置，直接命令或端点本身可用 | 配置字段、transport 或宿主配置装配错误 |
+| host_session_failure | 新的直接会话成功，既有宿主会话超时、挂起或 transport closed | 故障位于宿主会话或桥接生命周期 |
+| host_catalog_injection_failure | 宿主日志确认目录发现成功，但 Agent 可用工具集合缺失 | 发现之后、注入 Agent 上下文之前失败 |
+| consistent_failure | 两侧在相近时间指向同一不可达或协议错误 | 没有证据支持宿主特有故障 |
+| insufficient_evidence | 缺少版本、时间、目标身份或其中一侧结果 | 保持未知，不猜测根因 |
+
+### 证据关联规则
+
+- 两侧必须对应同一 transport identity；只有 display name 相同不够；
+- 必须保存观察时间和时间差，避免把 Server 状态变化误判为宿主差异；
+- 认证上下文不同的结果不可直接比较；当前首个案例优先选择无认证 stdio 或本地 HTTP；
+- 只保存与归因有关的有限日志片段，token、Cookie、Authorization、账号和个人路径必须在 fixture 中脱敏；
+- 原始材料位于 Git 忽略的 .local-cases/；仓库只接受可自动重放的最小脱敏 fixture；
+- 一个宿主状态只有同时存在真实样本和自动化测试时，才进入公开模型。
+
+### 0.3 验收顺序
+
+1. 按 docs/host-evidence-guide.md 完成 Codex 健康基线；
+2. 收集一份真实的直接成功、宿主失败案例；
+3. 先把案例压缩为 fixture，并写失败测试；
+4. 实现一个宿主、一个输入格式、一个差异状态；
+5. 运行现有 53 个回归测试，再决定是否增加第二种宿主。

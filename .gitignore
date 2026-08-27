@@ -10,6 +10,6 @@ build/
 *.egg-info/
 .env
 artifacts/
+.local-cases/
 *.db
 *.sqlite3
-

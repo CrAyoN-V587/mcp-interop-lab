@@ -2,19 +2,26 @@
 
 [![CI](https://github.com/CrAyoN-V587/mcp-interop-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/CrAyoN-V587/mcp-interop-lab/actions/workflows/ci.yml)
 
-`mcp-interop-lab` 是一个面向本地开发与小团队的 MCP 部署兼容性实验室。它通过可控故障夹具和只读探测，把“连不上 MCP”拆分为可达性、协议、访问、契约和宿主集成问题，并保存可比较的证据。
+`mcp-interop-lab` 是一个面向 Windows/WSL 本地开发的 MCP 兼容性实验室。已实现部分通过可控故障夹具和只读探测，把“连不上 MCP”拆分为可达性、协议、访问和契约问题；下一阶段将比较真实 Codex/VS Code 宿主观察与直接探测，定位宿主特有故障。
 
-> 当前状态：`v0.1.0` 已形成稳定发布点；`main` 正在开发 `0.2.0.dev0`，新增严格 TOML 多目标回归。
+> 当前状态：`v0.1.0` 是稳定发布点；`main` 的 `0.2.0.dev0` 多目标回归已完成。0.3 Host Differential Doctor 目前只有研究、ADR 和证据采集指南，尚未实现。
 
 ## 为什么不是另一个 Inspector
 
-[MCP Inspector](https://github.com/modelcontextprotocol/inspector) 已经适合单次交互调试；[MCP Conformance](https://github.com/modelcontextprotocol/conformance) 负责规范一致性。本项目关注的是：
+[MCP Inspector](https://github.com/modelcontextprotocol/inspector) v2 已提供 Web/CLI/TUI、CI、OAuth、真实 fixture 和错误分类；[MCP Conformance](https://github.com/modelcontextprotocol/conformance) 负责规范一致性；[MCPJam](https://github.com/MCPJam/inspector) 与 [MCP Observatory](https://github.com/KryptosAI/mcp-observatory) 也覆盖测试、评测、漂移和发布门禁。本项目不再以通用 Inspector 或 Observatory 为目标。
+
+0.2 已完成的直接探测基线关注：
 
 - 相同探测能否稳定复现；
 - 401/403、429、5xx、timeout、错误 transport 和非 MCP 页面能否正确归因；
 - 2026 `server/discover` 与 2025 `initialize` 服务能否自动识别；
 - 上次和本次的工具目录是否发生语义漂移；
-- MCP 直接探测正常而 Codex/VS Code 等宿主失败时，能否保留对照证据。
+
+0.3 只研究一个更窄的问题：
+
+- 同一 MCP Server 直接探测正常时，真实 Codex/VS Code 宿主究竟在配置、会话、transport 还是工具注入层失败；
+- 能否把宿主现象、直接探测、版本和时间差整理成可重放、可脱敏的证据包；
+- 能否把官方 Inspector/Conformance 作为外部 oracle，而不是复制它们。
 
 默认只执行发现与目录查询，**不会调用业务工具**。
 
@@ -96,6 +103,21 @@ confidence   : confirmed
 
 失败时附带有限、脱敏且可复现的证据；`unknown` 不会被计作宕机。
 
+## 0.3 路线：Host Differential Doctor
+
+0.3 不会直接开始编码。第一道门槛是同一健康 fixture 在直接探测和 Codex `/mcp` 中都成功；第二道门槛是至少一份“直接成功、宿主失败”的真实案例。
+
+第一版只会支持：
+
+- 一个由真实案例决定的宿主，默认优先 Codex；
+- 一个显式选择、已经脱敏的宿主证据格式；
+- 配置失败、会话失败、目录注入失败、一致失败或证据不足中的一个真实状态；
+- 终端/JSON 结果和适合附在 GitHub Issue 中的 Markdown 证据摘要。
+
+不会增加 Dashboard、OAuth Debugger、安全评分、Registry 扫描、通用客户端模拟或宿主插件框架。具体决策见 [ADR 0003](docs/decisions/0003-host-differential-doctor.md)。
+
+开始前请完成[宿主差异证据采集指南](docs/host-evidence-guide.md)中的 Codex 健康基线。原始截图、配置和日志保存在被 Git 忽略的 `.local-cases/`，不会进入普通提交。
+
 ## 本机环境建议
 
 当前 Windows 环境已经具备完成 MVP 所需的 Python、Git 和 Node.js。下一阶段最值得补的是 GitHub CLI；其余工具按场景安装，不需要为了“完整技术栈”一次性堆满环境：
@@ -115,6 +137,9 @@ confidence   : confirmed
 - [需求与竞品研究](docs/research.md)
 - [架构与状态模型](docs/architecture.md)
 - [关键决策](docs/decisions/0001-fixture-driven-observatory.md)
+- [0.2 多目标配置决策](docs/decisions/0002-multi-target-config.md)
+- [0.3 宿主差异诊断决策](docs/decisions/0003-host-differential-doctor.md)
+- [宿主差异证据采集指南](docs/host-evidence-guide.md)
 - [本机环境说明](docs/local-environment.md)
 - [0.1 项目复盘](docs/retrospective.md)
 - [版本变更](CHANGELOG.md)
