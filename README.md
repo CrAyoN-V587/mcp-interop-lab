@@ -4,7 +4,7 @@
 
 `mcp-interop-lab` 是一个面向 Windows/WSL 本地开发的 MCP 兼容性实验室。已实现部分通过可控故障夹具和只读探测，把“连不上 MCP”拆分为可达性、协议、访问和契约问题；下一阶段将比较真实 Codex/VS Code 宿主观察与直接探测，定位宿主特有故障。
 
-> 当前状态：`v0.1.0` 是稳定发布点；`main` 的 `0.2.0.dev0` 多目标回归已完成。0.3 Host Differential Doctor 目前只有研究、ADR 和证据采集指南，尚未实现。
+> 当前状态：`v0.1.0` 是稳定发布点；`main` 的 `0.2.0.dev0` 多目标回归已完成。0.3 Host Differential Doctor 已完成 Codex 健康基线，但尚无真实宿主故障案例，也尚未实现。
 
 ## 为什么不是另一个 Inspector
 
@@ -29,7 +29,7 @@
 
 ## 安装
 
-当前实测环境为 Windows 11 + Python 3.12.7。官方 MCP Python SDK v2 支持 Python 3.10+；项目选择 3.12 作为当前最低版本，待本机具备 Python 3.14 后再补验证。
+项目要求 Python 3.12+。当前自动化验证覆盖 Windows 与 Ubuntu 的 Python 3.12；其他 Python 版本尚未形成公开兼容矩阵。
 
 ```powershell
 python -m venv .venv
@@ -116,19 +116,18 @@ confidence   : confirmed
 
 不会增加 Dashboard、OAuth Debugger、安全评分、Registry 扫描、通用客户端模拟或宿主插件框架。具体决策见 [ADR 0003](docs/decisions/0003-host-differential-doctor.md)。
 
-开始前请完成[宿主差异证据采集指南](docs/host-evidence-guide.md)中的 Codex 健康基线。原始截图、配置和日志保存在被 Git 忽略的 `.local-cases/`，不会进入普通提交。
+Codex 健康基线已经通过。希望贡献真实宿主故障案例时，请按照[宿主差异证据采集指南](docs/host-evidence-guide.md)保存最小、脱敏且可对照的证据；原始截图、配置和日志应保存在被 Git 忽略的 `.local-cases/`，不要进入普通提交。
 
-## 本机环境建议
+## 环境要求
 
-当前 Windows 环境已经具备完成 MVP 所需的 Python、Git 和 Node.js。下一阶段最值得补的是 GitHub CLI；其余工具按场景安装，不需要为了“完整技术栈”一次性堆满环境：
+运行项目只需要 Python 3.12+；Git 仅在克隆或贡献代码时需要。以下工具均为按需选项：
 
-- **建议现在安装：** [GitHub CLI](https://cli.github.com/)，用于直接查看 Actions、Issue、Release 和仓库状态；当前本机尚未安装 `gh`。
-- **建议随后安装：** [uv](https://docs.astral.sh/uv/getting-started/installation/)，用于更快地创建、同步和锁定 Python 环境；当前 `venv + pip` 已能工作，因此不阻塞开发。
-- **已经足够：** Python 3.12.7。项目要求 Python 3.12+；Python 3.14 适合以后作为兼容性验证项，不建议现在替换可工作的主环境。
-- **已经安装：** Node.js 24.19.0、npm/npx 11.17.0，可运行官方 MCP Inspector。Codex 隔离终端若找不到命令，先重启终端刷新 `PATH`；仍不可见时只为当前 PowerShell 把 `C:\Program Files\nodejs` 加入 `PATH`，无需重装。
-- **暂不需要：** [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/)。等项目进入多服务编排、网络故障注入或 Linux 容器 CI 复现时再安装。
+- [GitHub CLI](https://cli.github.com/)：维护 Issue、PR、Actions 和 Release；运行 `mcp-lab` 不需要。
+- [uv](https://docs.astral.sh/uv/)：可用于更快地管理 Python 环境；当前 `venv + pip` 工作流仍受支持。
+- Node.js/npm：只在使用官方 MCP Inspector 等外部 Node.js 工具时需要。
+- Docker Desktop：仅在多服务编排、网络故障实验或容器复现时需要。
 
-更具体的用途和验收命令见[本机环境说明](docs/local-environment.md)。
+更具体的用途和验收命令见[开发环境与工具链](docs/local-environment.md)。
 
 ## 文档
 
@@ -140,7 +139,7 @@ confidence   : confirmed
 - [0.2 多目标配置决策](docs/decisions/0002-multi-target-config.md)
 - [0.3 宿主差异诊断决策](docs/decisions/0003-host-differential-doctor.md)
 - [宿主差异证据采集指南](docs/host-evidence-guide.md)
-- [本机环境说明](docs/local-environment.md)
+- [开发环境与工具链](docs/local-environment.md)
 - [0.1 项目复盘](docs/retrospective.md)
 - [版本变更](CHANGELOG.md)
 

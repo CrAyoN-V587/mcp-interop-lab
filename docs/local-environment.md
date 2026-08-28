@@ -1,77 +1,18 @@
-# 本机环境说明
+# 开发环境与工具链
 
-本页区分“当前开发必需”和“未来场景可选”，避免因安装工具本身打断项目推进。
+受众：运行项目的工具操作者，以及准备贡献代码或案例的维护者。
 
-## 当前已满足
+本页区分运行必需项和按需工具。安装额外工具不是使用 `mcp-lab` 的前置条件。
 
-| 项目 | 本机状态 | 用途 | 结论 |
-| --- | --- | --- | --- |
-| Windows 11 | 已有 | 主要开发与 Windows 兼容验证 | 保持 |
-| Python 3.12.7 | 已有 | CLI、fixture、测试 | 当前主环境 |
-| Git 2.55.0 | 已有 | 版本管理与推送 | 当前足够 |
-| Node.js 24.19.0 | 已有 | 官方 MCP Inspector | 无需重装 |
-| npm/npx 11.17.0 | 已有 | 临时运行 Inspector 等 Node CLI | 无需升级追新 |
+## 必需环境
 
-Codex 启动的隔离终端可能没有继承新安装的 Node `PATH`。先重启终端或 Codex；仍不可见时把已安装目录只加入**当前 PowerShell 进程**，不应重复安装 Node：
+| 项目 | 要求 | 用途 |
+| --- | --- | --- |
+| Python | 3.12+ | CLI、fixture 和测试 |
+| 操作系统 | Windows 为主要本地场景；CI 覆盖 Windows/Ubuntu | stdio、HTTP 与跨平台回归 |
+| Git | 仅克隆或贡献代码时需要 | 版本管理 |
 
-```powershell
-$env:Path = "C:\Program Files\nodejs;$env:Path"
-node --version
-npx --version
-npx --yes @modelcontextprotocol/inspector --cli --help
-```
-
-只用绝对路径启动 `npx.cmd` 还不够：npm 的安装脚本仍会从 `PATH` 查找 `node`。本项目已用上述方式实际运行 Inspector 2.3.0，无需修改系统级环境变量。
-
-## 建议现在安装
-
-### GitHub CLI
-
-下载：[GitHub CLI](https://cli.github.com/)
-
-它能把 Actions、Issue、Release、PR 和仓库检查放进同一工作流，是当前最明显的效率缺口。安装后打开新终端并验收：
-
-```powershell
-gh --version
-gh auth status
-```
-
-登录属于一次性用户操作；之后常规仓库读写仍按工作区授权执行。
-
-## 建议随后安装
-
-### uv
-
-安装说明：[uv 官方文档](https://docs.astral.sh/uv/getting-started/installation/)
-
-`uv` 适合后续增加锁文件、CI 和多 Python 版本验证。现阶段的 `.venv + pip` 已可重复安装，所以它是提效项而不是阻塞项。安装后验收：
-
-```powershell
-uv --version
-```
-
-在迁移到 `uv` 前应单独提交依赖工作流变更，避免一边开发功能一边替换包管理方式。
-
-## 按需安装
-
-### Python 3.14
-
-仅在准备建立 3.12/3.14 兼容矩阵时安装。不要删除 Python 3.12，也不要把验证新版本变成 MVP 前置条件。
-
-### Docker Desktop
-
-安装说明：[Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/)
-
-只有在实现以下任一场景时再安装：
-
-- 多个 MCP 服务的可重复编排；
-- DNS、代理、端口和网络中断故障实验；
-- 本地复现 Linux CI；
-- 需要隔离的第三方服务夹具。
-
-当前 stdio 与本地 HTTP fixture 均不依赖 Docker。
-
-## 项目环境重建
+项目环境可以通过同一组幂等命令创建或修复：
 
 ```powershell
 python -m venv .venv
@@ -80,16 +21,63 @@ python -m venv .venv
 .\.venv\Scripts\python -m ruff check --no-cache .
 ```
 
-同一安装命令可以重复运行；缺少依赖时补齐即可，不需要先删除环境或重复校验安装包哈希。
+缺少依赖时重复安装命令即可，不要求先删除环境，也不重复校验未变化安装包的哈希。
 
-## 0.3 证据采集不需要新增环境
+## 按需工具
 
-Host Differential Doctor 的第一步只需要现有 Python 环境和 Codex Desktop/CLI，不需要安装 Docker、数据库服务或日志平台。
+### GitHub CLI
 
-- Codex MCP 配置使用用户级设置；MyAttempt 不创建项目级 `.codex`；
-- 可以通过桌面端“设置 → MCP servers”添加健康 fixture；
-- 使用 `/mcp` 查看连接和目录状态；
-- CLI 用户先运行 `codex mcp --help`、`codex mcp list`，再按[官方 Codex MCP 文档](https://developers.openai.com/codex/mcp/)操作；
-- 原始截图和日志保存在被 Git 忽略的 `.local-cases/`。
+[GitHub CLI](https://cli.github.com/) 用于维护 Issue、PR、Actions 和 Release；运行探测器不需要它。
+
+```powershell
+gh --version
+gh auth status
+```
+
+认证是当前仓库操作者的独立动作。安装 `gh` 不代表已经登录，也不授予仓库写权限。
+
+### uv
+
+[uv](https://docs.astral.sh/uv/) 可用于更快地创建和同步 Python 环境。当前 `.venv + pip` 工作流仍受支持，因此迁移包管理器应作为独立改动处理。
+
+```powershell
+uv --version
+```
+
+### Node.js 和 MCP Inspector
+
+Node.js/npm 只在运行官方 MCP Inspector 等外部对照工具时需要。Windows 新安装命令行工具后，应先打开新终端刷新 `PATH`；如果当前 Codex 隔离终端仍看不到工具，应检查该执行上下文继承的 `PATH`，不要把环境刷新问题误判为项目依赖损坏。
+
+```powershell
+node --version
+npx --version
+npx --yes @modelcontextprotocol/inspector --cli --help
+```
+
+仅使用 `npx.cmd` 的绝对路径不一定足够，因为 npm 的安装脚本仍可能通过 `PATH` 查找 `node`。
+
+### Python 3.14
+
+Python 3.14 适合作为未来兼容矩阵的一项，不应替换已经工作的 Python 3.12 环境，也不是当前 MVP 的前置条件。
+
+### Docker Desktop
+
+[Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) 只在以下场景需要：
+
+- 多个 MCP 服务的可重复编排；
+- DNS、代理、端口和网络中断实验；
+- 本地复现 Linux 容器环境；
+- 需要隔离的第三方服务 fixture。
+
+当前 stdio 和本地 HTTP fixture 均不依赖 Docker。
+
+## 宿主差异证据采集
+
+Codex 健康基线只需要现有 Python 环境和 Codex Desktop/CLI：
+
+- fixture 使用用户级 MCP 配置，不要求项目级 `.codex`；
+- `/mcp` 用于查看连接状态，不应假设列表项或编辑页中的无变化按钮可点击；
+- 工具发现应在新的 Codex 任务中单独验证；
+- 原始截图、日志和配置保存在被 Git 忽略的 `.local-cases/`。
 
 完整步骤见[宿主差异证据采集指南](host-evidence-guide.md)。

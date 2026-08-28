@@ -1,10 +1,31 @@
 # 持续进度
 
-本文件记录可验收阶段，不记录逐命令流水账。最新阶段始终放在最上方。
+受众：项目维护者与 Coding Agent。本文件记录可验收阶段，不记录逐命令流水账；最新阶段始终放在最上方。
+
+## 2026-08-28 — 阶段 8：Codex 健康基线与公开文档受众治理
+
+状态：健康基线已通过；0.3 等待一个真实宿主故障案例，业务代码尚未开始。
+
+完成：
+
+- 直接探测 healthy stdio fixture：reachable、modern_2026、open、valid、confirmed，tools/resources/prompts 各 1；
+- 在 Codex 主机上下文确认 `interop-lab-fixture` 配置启用并启动对应进程；
+- 当前 Codex 任务发现 `mcp__interop_lab_fixture__echo`，无副作用调用返回预期文本；
+- 确认 Agent 隔离终端看不到用户级 MCP 配置是执行上下文可见性差异，不是本次宿主失败；
+- 将公开说明按访客、工具操作者、案例贡献者、维护者和 Coding Agent 区分受众；
+- 移除 README 中维护者机器的安装状态，并把证据指南改为可移植流程。
+
+验证：
+
+- 私有原始证据保存在 `.local-cases/baseline-codex/`，继续由 Git 忽略；
+- 公开文档只保留归约后的基线结论，不公开个人绝对路径或会话材料；
+- 本阶段不修改业务代码，不重复运行未变化的 53 个测试。
+
+下一步唯一动作：真实 MCP 宿主故障发生时，在重启或修复前保存宿主观察和相近时间的直接探测；不要人为破坏健康配置。
 
 ## 2026-08-27 — 阶段 7：竞品重评与 0.3 路线收窄
 
-状态：研究与设计文档已完成；0.3 代码未开始，等待用户完成证据门槛。
+状态：研究与设计文档已完成；当时 0.3 代码尚未开始，健康基线仍待维护者完成。
 
 完成：
 
@@ -24,7 +45,7 @@
 - 实际运行指南中的直接探测命令：exit 0，modern_2026，tools/resources/prompts 各 1；随后清除 Agent 生成的临时 smoke case；
 - 本阶段没有业务代码变化，不重复运行未变化的 53 个测试。
 
-下一步唯一动作：用户按 `docs/host-evidence-guide.md` 完成 Codex 健康基线，并把 `.local-cases/baseline-codex/` 的结果路径交给 Agent。
+下一步唯一动作：已由阶段 8 完成。
 
 ## 2026-08-24 02:40 — 阶段 6：0.2 多目标配置回归
 
@@ -66,7 +87,7 @@
 - 官方 Inspector 2.3.0 对现代和 legacy fixture 的 `tools/list` 均成功；
 - 找到 Inspector 首次启动失败的根因：Codex 终端 PATH 没有 Node，而非项目协议错误；
 - GitHub Actions run `32657249360` 的 Windows 与 Ubuntu job 均成功；
-- 增加一键 `scripts/demo.ps1`、CHANGELOG、复盘和本机环境说明；
+- 增加一键 `scripts/demo.ps1`、CHANGELOG、复盘和开发环境说明；
 - README 演示实际运行成功，生成物由带所有权标记的 `clean` 清除；
 - 在全新临时 venv 中从项目构建并安装 wheel，`mcp-lab version` 输出 `0.1.0`。
 
@@ -90,7 +111,7 @@
 - 证明 auto 模式先发 `server/discover`，收到 method-not-found 后回退 `initialize` 并协商 `2025-11-25`；
 - legacy fixture 的 tools/resources/prompts 均可列出，轨迹中不存在 `tools/call`；
 - 新增真实 HTTP 402、403、407 route，分别归因为 payment、auth 和 proxy-auth；
-- 新增整体 timeout 后 stdio 子进程回收测试，并在当前 Windows 环境通过；
+- 新增整体 timeout 后 stdio 子进程回收测试，并在维护者 Windows 环境通过；
 - 新增 GitHub Actions，在 Windows 与 Ubuntu 的 Python 3.12 上运行完整测试和 Ruff。
 
 验证：
@@ -176,7 +197,7 @@
 - 确认 2026 `server/discover` 与 2025 `initialize` 的迁移需求；
 - 固定五层诊断模型、核心对象、退出码与非目标；
 - 建立 README、PROJECT、架构、研究和决策文档；
-- 检查本机 Python、Git 和提交身份。
+- 检查维护者环境的 Python、Git 和提交身份。
 
 验证：
 
@@ -188,6 +209,6 @@
 当前风险：
 
 - 官方 Python SDK v2 的实际可安装版本与 API 需要在独立虚拟环境中确认；
-- 本机没有 GitHub CLI，远程仓库将通过已登录页面创建。
+- 当时维护者环境没有 GitHub CLI，远程仓库通过已登录页面创建。
 
 下一步唯一动作：实现最小 HTTP/stdio 故障夹具和分层分类测试。

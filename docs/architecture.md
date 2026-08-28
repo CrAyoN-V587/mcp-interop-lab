@@ -1,6 +1,6 @@
 # 架构与状态模型
 
-本页明确区分已经发布的 0.2 直接探测架构和尚未实现的 0.3 宿主差异诊断。0.3 必须先取得真实案例，不能把路线图描述成现有能力。
+受众：项目维护者、架构审阅者和准备贡献 fixture 的开发者。本页明确区分已经发布的 0.2 直接探测架构和尚未实现的 0.3 宿主差异诊断；不能把路线图描述成现有能力。
 
 ## 0.2 已实现架构
 
@@ -89,7 +89,7 @@ JSON/JUnit 会保留更具体状态，exit code 只服务自动化分支。
 ## 0.3 计划架构：Host Differential Doctor
 
 ~~~text
-User-selected host evidence
+Operator-selected host evidence
   config excerpt / status / log excerpt / version / topology
                     |
                     v
@@ -105,7 +105,7 @@ Direct mcp-lab probe ----------> Differential classifier
                     terminal / JSON / redacted Markdown bundle
 ~~~
 
-官方 Inspector 和 Conformance 是外部 oracle，不是运行时硬依赖。首版只接收用户显式提供的证据，不扫描整台机器，也不自动读取其他应用的全部日志。
+官方 Inspector 和 Conformance 是外部 oracle，不是运行时硬依赖。首版只接收宿主操作者显式选择的证据，不扫描整台机器，也不自动读取其他应用的全部日志。
 
 ### 计划核心对象
 
@@ -137,7 +137,7 @@ Direct mcp-lab probe ----------> Differential classifier
 
 ### 0.3 验收顺序
 
-1. 按 docs/host-evidence-guide.md 完成 Codex 健康基线；
+1. Codex 健康基线（已于 2026-08-28 完成）；
 2. 收集一份真实的直接成功、宿主失败案例；
 3. 先把案例压缩为 fixture，并写失败测试；
 4. 实现一个宿主、一个输入格式、一个差异状态；

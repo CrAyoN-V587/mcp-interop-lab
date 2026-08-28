@@ -2,6 +2,8 @@
 
 ## Unreleased — 0.2.0.dev0
 
+- Recorded the successful Codex host baseline and clarified public documentation audiences.
+- Replaced maintainer-machine instructions with portable operator and case-contributor guidance.
 - Added strict, versioned TOML configuration for unique HTTP/stdio targets.
 - Added sequential multi-target runs with terminal, JSON and JUnit summaries.
 - Added combined exit severity and per-target SQLite history persistence.

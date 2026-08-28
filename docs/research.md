@@ -1,5 +1,7 @@
 # 需求与竞品研究
 
+受众：项目维护者、架构审阅者和评估采用边界的开发者。
+
 首次研究：2026-08-24
 重新评估：2026-08-27
 
@@ -34,7 +36,7 @@
 | [MCP Conformance](https://github.com/modelcontextprotocol/conformance) | core、backcompat、auth、metadata、draft 等官方规范场景 | 中 | 作为协议 oracle；本项目只解释真实部署与宿主差异 |
 | [MCPJam Inspector](https://github.com/MCPJam/inspector) | doctor、snapshot、断言、CI、OAuth、E2E、跨客户端配置评测 | 高 | 不做客户端模拟或 LLM eval；只比较真实宿主运行证据 |
 | [KryptosAI MCP Observatory](https://github.com/KryptosAI/mcp-observatory) | CI、schema drift、历史、健康评分、SARIF、攻击模拟 | 高 | 不进入安全与评分；保持只读、分层事实和本地证据 |
-| [operatorsheets/mcp-observatory](https://github.com/operatorsheets/mcp-observatory) | 只读远程测量，区分 LIVE/GATED/DEAD/INCONCLUSIVE，计划长期观测 | 理念高 | 它偏公共远程端点；本项目偏个人本机与真实宿主对照 |
+| [operatorsheets/mcp-observatory](https://github.com/operatorsheets/mcp-observatory) | 只读远程测量，区分 LIVE/GATED/DEAD/INCONCLUSIVE，计划长期观测 | 理念高 | 它偏公共远程端点；本项目偏本地开发环境与真实宿主对照 |
 | [mcp-contracts](https://github.com/mcp-contracts/mcp-contracts) | schema 快照、破坏性变更、基线、签名、多 Server、CI | 中高 | 不扩建完整契约框架；现有 diff 只服务诊断上下文 |
 | [mcp-stdio-guard](https://github.com/1Utkarsh1/mcp-stdio-guard) | stdio 污染、握手、目录与源码检查 | 中 | stdio 只是本项目的一种直接探测 transport |
 | [mcp-endpoint-census](https://github.com/siliroid/mcp-endpoint-census) | Registry 规模真实握手、误报研究和可复现数据 | 中 | 不扫描公共 Registry；借鉴其测量与未知状态原则 |
@@ -72,7 +74,7 @@
 
 ### 阶段 A：真实证据门槛
 
-- 完成一个 Codex 健康基线；
+- 完成一个 Codex 健康基线（已于 2026-08-28 完成）；
 - 收集一个直接成功、宿主失败的真实案例；
 - 保存版本、拓扑、脱敏配置、时间和恢复动作；
 - 在证据到位前不写宿主抽象层。
