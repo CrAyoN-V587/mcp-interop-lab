@@ -23,9 +23,9 @@ python -m venv .venv
 
 缺少依赖时重复安装命令即可，不要求先删除环境，也不重复校验未变化安装包的哈希。
 
-## 0.2.0 发布验收
+## 0.2.0 包构建验收
 
-需要验证发布产物时，在临时环境安装打包工具，然后构建、检查元数据，并把 wheel 安装到一个全新的虚拟环境：
+需要验证 Python 包结构时，在临时环境安装打包工具，然后构建、检查元数据，并把 wheel 安装到一个全新的虚拟环境：
 
 ```powershell
 python -m pip install "build>=1,<2" "twine>=6,<8"
@@ -38,7 +38,7 @@ $wheel = (Get-ChildItem dist\*.whl).FullName
 & "$releaseVenv\Scripts\mcp-lab.exe" version
 ```
 
-最后一条命令应输出 `0.2.0`。CI 在 Ubuntu 上执行同一验收，Windows/Ubuntu 的原有测试矩阵保持不变。此流程只验证发布包，不会发布到包索引；上传仍是单独的维护者操作。
+最后一条命令应输出 `0.2.0`。CI 在 Ubuntu 上执行同一验收，Windows/Ubuntu 的原有测试矩阵保持不变。此流程只验证包结构；当前项目不上传 PyPI。
 
 ## 按需工具
 

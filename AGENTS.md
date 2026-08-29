@@ -6,7 +6,7 @@
 
 - 目标：以可控故障夹具验证 MCP 部署的协议兼容性，并输出可重复、可解释的分层诊断。
 - 核心入口：`mcp-lab check`、`mcp-lab diff`。
-- 当前阶段：0.2.0 正式发布材料已完成；0.3 暂停等待真实宿主故障案例。
+- 当前阶段：0.2.0 仓库里程碑与标签已完成，不发布 GitHub Release 或 PyPI；0.3 暂停等待真实宿主故障案例。
 
 ## 环境和命令
 
@@ -16,7 +16,7 @@
 - 完整测试：`.\.venv\Scripts\python -m pytest -q`
 - 构建或检查：`.\.venv\Scripts\python -m ruff check .`
 - 清理缓存：`.\.venv\Scripts\mcp-lab clean`
-- 发布构建：`.\.venv\Scripts\python -m build`；`.\.venv\Scripts\python -m twine check dist/*`
+- 包构建验收：`.\.venv\Scripts\python -m build`；`.\.venv\Scripts\python -m twine check dist/*`
 
 ## 项目约定
 

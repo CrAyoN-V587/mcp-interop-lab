@@ -8,7 +8,7 @@ Read-only diagnostics for the MCP integration boundary. `mcp-interop-lab` probes
 
 ![Terminal demo](https://raw.githubusercontent.com/CrAyoN-V587/mcp-interop-lab/main/docs/assets/terminal-demo.svg)
 
-The `0.2.0` release is intentionally small and local-first: it uses deterministic stdio fixtures, supports Streamable HTTP, and never calls business tools. It is useful when a server author needs to separate reachability, protocol negotiation, access, contract, and catalog drift before investigating a real host such as Codex or VS Code.
+The `0.2.0` repository milestone is intentionally small and local-first: it uses deterministic stdio fixtures, supports Streamable HTTP, and never calls business tools. It is useful when a server author needs to separate reachability, protocol negotiation, access, contract, and catalog drift before investigating a real host such as Codex or VS Code.
 
 ## 30-second quickstart
 
@@ -32,9 +32,9 @@ total       2    healthy 2    gated 0    failed 0    exit code 0
 
 On Linux or WSL, use the same virtual environment with `python -m pip install -e ".[dev]"` and run the equivalent commands from [`mcp-lab.example.toml`](https://github.com/CrAyoN-V587/mcp-interop-lab/blob/main/mcp-lab.example.toml). The project’s CI keeps Windows and Ubuntu paths covered.
 
-## Install and probe a server
+## Install from the repository and probe a server
 
-Before the package index is updated, `0.2.0` can be installed from a checkout. Runtime dependencies are the official MCP Python SDK and Typer; development extras add pytest, pytest-asyncio, and Ruff.
+`0.2.0` is distributed from this repository rather than PyPI. Runtime dependencies are the official MCP Python SDK and Typer; development extras add pytest, pytest-asyncio, and Ruff.
 
 ```powershell
 # HTTP / Streamable HTTP
@@ -68,7 +68,7 @@ For several known targets, use the versioned TOML file and preserve each run in 
 
 ## What is implemented
 
-The `0.2.0` release includes:
+The `0.2.0` repository milestone includes:
 
 - read-only stdio and Streamable HTTP probing;
 - modern `server/discover` with a legacy `initialize` fallback;

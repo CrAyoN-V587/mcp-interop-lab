@@ -16,6 +16,8 @@
 
 The 0.3 Host Differential Doctor remains paused until a real, redacted direct-success/host-failure case is available.
 
+Distribution note: `0.2.0` is a tagged repository milestone. It is not published as a GitHub Release or PyPI package.
+
 ## 0.1.0 — 2026-08-24
 
 - Added read-only MCP checks for stdio and Streamable HTTP targets.

@@ -4,7 +4,7 @@
 
 `mcp-interop-lab` 是一个面向 MCP 集成边界的只读诊断 CLI。它直接探测 MCP Server，记录可达性、协议协商、访问状态、目录契约和工具目录漂移，把“连不上 MCP”变成可复现的结果。项目不会调用业务工具。
 
-当前正式版本为 `0.2.0`，支持 stdio 与 Streamable HTTP、2026 `server/discover`、2025 `initialize` 回退、tools/resources/prompts 目录快照、SQLite 历史、语义 diff，以及终端/JSON/JUnit 输出。
+当前仓库里程碑为 `0.2.0`，不发布 GitHub Release 或 PyPI 包；支持 stdio 与 Streamable HTTP、2026 `server/discover`、2025 `initialize` 回退、tools/resources/prompts 目录快照、SQLite 历史、语义 diff，以及终端/JSON/JUnit 输出。
 
 ## 快速开始
 

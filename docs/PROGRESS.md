@@ -2,9 +2,9 @@
 
 受众：项目维护者与 Coding Agent。本文件记录可验收阶段，不记录逐命令流水账；最新阶段始终放在最上方。
 
-## 2026-08-29 — 阶段 9：0.2.0 正式发布与公开展示冲刺
+## 2026-08-29 — 阶段 9：0.2.0 仓库里程碑与公开展示冲刺
 
-状态：正式发布材料与本地验收已完成，等待提交和远程发布；0.3 Host Differential Doctor 暂停等待真实、脱敏的直接成功/宿主失败案例。
+状态：仓库提交、`v0.2.0` 标签与远程 CI 已完成；按当前策略不发布 GitHub Release 或 PyPI 包。0.3 Host Differential Doctor 暂停等待真实、脱敏的直接成功/宿主失败案例。
 
 完成：
 
@@ -13,7 +13,7 @@
 - 新增 `README.zh-CN.md` 和结构化 `.github/ISSUE_TEMPLATE/host-mismatch.yml`，Issue 表单包含隐私确认；
 - 将 `pyproject.toml` 与包内 `__version__` 统一为 `0.2.0`，补充关键词、分类器和项目 URL；
 - 新增版本一致性测试，并在 CI 保留 Windows/Ubuntu 测试矩阵的基础上增加打包、元数据、干净 wheel 安装和 CLI 版本 job；
-- 同步公开文档的正式版本状态，不把 0.3 计划写成已实现能力。
+- 同步公开文档的仓库里程碑状态，不把 0.3 计划写成已实现能力。
 
 验证：
 
@@ -21,9 +21,11 @@
 - `scripts/demo.ps1` 实际运行：modern/legacy 均健康，第二次目录 diff 为空，exit code 0，随后清理生成物；
 - 构建：生成 `mcp_interop_lab-0.2.0.tar.gz` 与 `mcp_interop_lab-0.2.0-py3-none-any.whl`；`twine check` 均通过；
 - 全新临时 venv 安装 wheel：`mcp-lab version` 输出 `0.2.0`，帮助中包含 `check`，临时目录已清理；
-- 本阶段没有修改探测业务逻辑，也尚未发布、提交或推送。
+- 本阶段没有修改探测业务逻辑；公开展示提交 `372734c`、版本准备提交 `d86d7ab` 和标签 `v0.2.0` 已推送；
+- GitHub Actions run `33244337938` 的 Windows、Ubuntu 和 package 三项均为 success；
+- 根据维护者当前决定，不创建 GitHub Release，不上传 PyPI；仓库源码和标签是公开分发入口。
 
-下一步唯一动作：提交并发布 0.2.0；随后观察外部使用，等待真实宿主差异案例，不为涨功能而人为破坏健康配置。
+下一步唯一动作：观察仓库使用，等待真实宿主差异案例，不为涨功能而人为破坏健康配置。
 
 ## 2026-08-28 — 阶段 8：Codex 健康基线与公开文档受众治理
 
