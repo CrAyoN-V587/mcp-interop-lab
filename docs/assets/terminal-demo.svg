@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1100 560">
+  <title id="title">MCP Interop Lab abridged terminal outcome</title>
+  <desc id="desc">An abridged terminal-style summary assembled from a real modern and legacy fixture batch with a clean semantic diff.</desc>
+  <rect width="1100" height="560" rx="18" fill="#111827"/>
+  <rect width="1100" height="42" rx="18" fill="#1f2937"/>
+  <circle cx="28" cy="21" r="7" fill="#f87171"/>
+  <circle cx="52" cy="21" r="7" fill="#fbbf24"/>
+  <circle cx="76" cy="21" r="7" fill="#34d399"/>
+  <text x="100" y="27" fill="#9ca3af" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="16">mcp-interop-lab — 30 second demo</text>
+  <g fill="#e5e7eb" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="19">
+    <text x="30" y="82" fill="#93c5fd">PS&gt; .\scripts\demo.ps1</text>
+    <text x="30" y="118" fill="#d1d5db">Modern 2026 + legacy 2025 batch</text>
+    <text x="30" y="153" fill="#a7f3d0">example-modern   reachable   modern_2026   tools=1 resources=1 prompts=1</text>
+    <text x="30" y="184" fill="#a7f3d0">example-legacy   reachable   legacy_2025   tools=1 resources=1 prompts=1</text>
+    <text x="30" y="228" fill="#d1d5db">Repeat batch and compare the modern catalog</text>
+    <text x="30" y="263" fill="#a7f3d0">MCP catalog semantic diff   none   No semantic catalog changes</text>
+    <text x="30" y="307" fill="#d1d5db">MCP Interop Lab — batch summary</text>
+    <text x="55" y="343">total       2</text>
+    <text x="55" y="374">healthy     2</text>
+    <text x="55" y="405">gated       0</text>
+    <text x="55" y="436">failed      0</text>
+    <text x="55" y="467" fill="#a7f3d0">exit code   0</text>
+    <text x="30" y="515" fill="#9ca3af">Abridged real fixture outcome • no business tools called</text>
+  </g>
+</svg>

@@ -1,73 +1,57 @@
 # MCP Interop Lab
 
+[English](https://github.com/CrAyoN-V587/mcp-interop-lab/blob/main/README.md) | [简体中文](https://github.com/CrAyoN-V587/mcp-interop-lab/blob/main/README.zh-CN.md)
+
 [![CI](https://github.com/CrAyoN-V587/mcp-interop-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/CrAyoN-V587/mcp-interop-lab/actions/workflows/ci.yml)
 
-`mcp-interop-lab` 是一个面向 Windows/WSL 本地开发的 MCP 兼容性实验室。已实现部分通过可控故障夹具和只读探测，把“连不上 MCP”拆分为可达性、协议、访问和契约问题；下一阶段将比较真实 Codex/VS Code 宿主观察与直接探测，定位宿主特有故障。
+Read-only diagnostics for the MCP integration boundary. `mcp-interop-lab` probes a server directly, records the protocol and catalog it actually exposes, and turns an ambiguous “MCP does not work” report into a small, repeatable result.
 
-> 当前状态：`v0.1.0` 是稳定发布点；`main` 的 `0.2.0.dev0` 多目标回归已完成。0.3 Host Differential Doctor 已完成 Codex 健康基线，但尚无真实宿主故障案例，也尚未实现。
+![Terminal demo](https://raw.githubusercontent.com/CrAyoN-V587/mcp-interop-lab/main/docs/assets/terminal-demo.svg)
 
-## 为什么不是另一个 Inspector
+The `0.2.0` release is intentionally small and local-first: it uses deterministic stdio fixtures, supports Streamable HTTP, and never calls business tools. It is useful when a server author needs to separate reachability, protocol negotiation, access, contract, and catalog drift before investigating a real host such as Codex or VS Code.
 
-[MCP Inspector](https://github.com/modelcontextprotocol/inspector) v2 已提供 Web/CLI/TUI、CI、OAuth、真实 fixture 和错误分类；[MCP Conformance](https://github.com/modelcontextprotocol/conformance) 负责规范一致性；[MCPJam](https://github.com/MCPJam/inspector) 与 [MCP Observatory](https://github.com/KryptosAI/mcp-observatory) 也覆盖测试、评测、漂移和发布门禁。本项目不再以通用 Inspector 或 Observatory 为目标。
+## 30-second quickstart
 
-0.2 已完成的直接探测基线关注：
-
-- 相同探测能否稳定复现；
-- 401/403、429、5xx、timeout、错误 transport 和非 MCP 页面能否正确归因；
-- 2026 `server/discover` 与 2025 `initialize` 服务能否自动识别；
-- 上次和本次的工具目录是否发生语义漂移；
-
-0.3 只研究一个更窄的问题：
-
-- 同一 MCP Server 直接探测正常时，真实 Codex/VS Code 宿主究竟在配置、会话、transport 还是工具注入层失败；
-- 能否把宿主现象、直接探测、版本和时间差整理成可重放、可脱敏的证据包；
-- 能否把官方 Inspector/Conformance 作为外部 oracle，而不是复制它们。
-
-默认只执行发现与目录查询，**不会调用业务工具**。
-
-自动兼容路径已经由独立 legacy-only fixture 验证：客户端先尝试 2026 `server/discover`，收到 method-not-found 后回退 2025 `initialize`，随后只列出目录。fixture 的消息轨迹测试会断言没有出现 `tools/call`。
-
-## 安装
-
-项目要求 Python 3.12+。当前自动化验证覆盖 Windows 与 Ubuntu 的 Python 3.12；其他 Python 版本尚未形成公开兼容矩阵。
+The demo is self-contained. It runs the repository’s real modern-2026 and legacy-2025 stdio fixtures, repeats the batch, and checks the catalog for semantic drift; no external MCP server is required.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -e ".[dev]"
-```
-
-重复执行安装命令会更新缺失项，不需要删除已有环境。
-
-## 使用
-
-最快演示（约 1 分钟）会批量探测现代与 legacy fixture、保存两个相同快照并确认没有漂移：
-
-```powershell
 .\scripts\demo.ps1
 ```
 
-也可以逐条运行：
+The expected result is two healthy targets, one modern and one legacy protocol, followed by an empty catalog diff and exit code `0`. This is an abridged outcome; the script prints the full Rich tables and JSON diff:
+
+```text
+Modern 2026 + legacy 2025 batch
+example-modern   reachable   modern_2026   tools=1 resources=1 prompts=1
+example-legacy   reachable   legacy_2025   tools=1 resources=1 prompts=1
+MCP catalog semantic diff   none   No semantic catalog changes
+total       2    healthy 2    gated 0    failed 0    exit code 0
+```
+
+On Linux or WSL, use the same virtual environment with `python -m pip install -e ".[dev]"` and run the equivalent commands from [`mcp-lab.example.toml`](https://github.com/CrAyoN-V587/mcp-interop-lab/blob/main/mcp-lab.example.toml). The project’s CI keeps Windows and Ubuntu paths covered.
+
+## Install and probe a server
+
+Before the package index is updated, `0.2.0` can be installed from a checkout. Runtime dependencies are the official MCP Python SDK and Typer; development extras add pytest, pytest-asyncio, and Ruff.
 
 ```powershell
+# HTTP / Streamable HTTP
 .\.venv\Scripts\mcp-lab check http://127.0.0.1:8000/mcp
+
+# stdio
 .\.venv\Scripts\mcp-lab check .\.venv\Scripts\python.exe `
   --transport stdio `
   --arg tests\fixtures\healthy_stdio_server.py
+
+# Save JSON or JUnit evidence
 .\.venv\Scripts\mcp-lab check http://127.0.0.1:8000/mcp `
   --format json `
   --output artifacts\probe.json
-.\.venv\Scripts\mcp-lab check http://127.0.0.1:8000/mcp `
-  --database artifacts\history.sqlite3 `
-  --name local-server
-.\.venv\Scripts\mcp-lab diff local-server `
-  --database artifacts\history.sqlite3
-.\.venv\Scripts\mcp-lab check http://127.0.0.1:8000/mcp `
-  --format junit `
-  --output artifacts\probe.xml
-.\.venv\Scripts\mcp-lab clean
 ```
 
-批量回归使用版本化 TOML；仓库提供可直接运行的 [`mcp-lab.example.toml`](mcp-lab.example.toml)：
+For several known targets, use the versioned TOML file and preserve each run in SQLite:
 
 ```powershell
 .\.venv\Scripts\mcp-lab run `
@@ -75,74 +59,50 @@ python -m venv .venv
   --database artifacts\history.sqlite3 `
   --format junit `
   --output artifacts\batch.xml
+
+.\.venv\Scripts\mcp-lab diff example-modern `
+  --database artifacts\history.sqlite3
 ```
 
-配置中的 `@python` 表示当前 `mcp-lab` 所在的 Python 解释器，避免虚拟环境在 Windows (`Scripts`) 与 Linux (`bin`) 的路径差异；普通 `python` 仍按系统 `PATH` 解析。首版按声明顺序执行，不引入后台调度或并发 worker。
+`@python` in the example config resolves to the interpreter running `mcp-lab`, so the fixture and the probe use the same environment. Run `mcp-lab clean` when the generated, marked `artifacts` directory is no longer needed.
 
-`diff` 只比较协议协商成功且目录契约有效的快照。失败探测仍会保存在历史中，但不会被误判成“所有工具被删除”；同一 `--name` 指向多个端点时会要求改用唯一名称。`clean` 只删除由本工具新建或接管的带标记产物目录，不会接管已有内容的同名文件夹；请不要在已标记的 `artifacts` 中混放需要长期保留的手工文件。
+## What is implemented
 
-运行验证：
+The `0.2.0` release includes:
+
+- read-only stdio and Streamable HTTP probing;
+- modern `server/discover` with a legacy `initialize` fallback;
+- separate reachability, protocol, access, contract, integration, and confidence states;
+- deterministic fixtures for healthy, legacy, timeout, authentication, proxy, rate-limit, invalid-response, and process-error paths;
+- tools/resources/prompts catalog snapshots with semantic add/remove/schema diff;
+- strict multi-target TOML runs with terminal, JSON, JUnit, SQLite history, and explicit exit codes;
+- Windows/Ubuntu CI, packaging metadata checks, and a clean wheel install/version check.
+
+The probe does not call business tools. Failed runs remain visible in history but do not become a false “all tools were deleted” diff.
+
+## What is planned — and deliberately paused
+
+The next milestone is the **Host Differential Doctor**, but implementation is paused until a real, redacted case exists where the same target succeeds under direct probing and fails in a real MCP host.
+
+The first 0.3 slice will be limited to one host, one evidence format, and one observed mismatch state. It will compare host observations with a nearby direct probe and produce a replayable summary. It will not add a dashboard, OAuth debugger, security score, registry scanner, generic client simulator, or host plugin framework without evidence that one is needed.
+
+If you have such a case, capture both sides before restarting or changing configuration and open a [host mismatch report](https://github.com/CrAyoN-V587/mcp-interop-lab/issues/new?template=host-mismatch.yml). Keep raw screenshots, logs, and configuration in your private `.local-cases/` directory; publish only the smallest redacted summary. See the [evidence guide](https://github.com/CrAyoN-V587/mcp-interop-lab/blob/main/docs/host-evidence-guide.md).
+
+## Why this project
+
+[MCP Inspector](https://github.com/modelcontextprotocol/inspector) is the right general-purpose inspector, and [MCP Conformance](https://github.com/modelcontextprotocol/conformance) is the right protocol compliance reference. This project occupies a narrower learning and troubleshooting space: fixture-driven, repeatable direct observations and the evidence boundary between a server and a real host. It does not attempt to replace either project.
+
+## Development
 
 ```powershell
 .\.venv\Scripts\python -m pytest -q -p no:cacheprovider
 .\.venv\Scripts\python -m ruff check --no-cache .
 ```
 
-## 核心输出
+Read the [development environment guide](https://github.com/CrAyoN-V587/mcp-interop-lab/blob/main/docs/local-environment.md) for optional tools, the [architecture](https://github.com/CrAyoN-V587/mcp-interop-lab/blob/main/docs/architecture.md) for the state model, and [PROJECT.md](https://github.com/CrAyoN-V587/mcp-interop-lab/blob/main/PROJECT.md) for the current recovery point. Contributions should include a focused test or fixture when behavior changes. Do not submit credentials, private host configuration, or full local paths.
 
-每次探测保留具体状态，不生成模糊的综合健康分数：
+中文说明见 [README.zh-CN.md](https://github.com/CrAyoN-V587/mcp-interop-lab/blob/main/README.zh-CN.md)。
 
-```text
-reachability : reachable
-protocol     : modern_2026
-access       : open
-contract     : valid
-integration  : not_checked
-confidence   : confirmed
-```
+## License
 
-失败时附带有限、脱敏且可复现的证据；`unknown` 不会被计作宕机。
-
-## 0.3 路线：Host Differential Doctor
-
-0.3 不会直接开始编码。第一道门槛是同一健康 fixture 在直接探测和 Codex `/mcp` 中都成功；第二道门槛是至少一份“直接成功、宿主失败”的真实案例。
-
-第一版只会支持：
-
-- 一个由真实案例决定的宿主，默认优先 Codex；
-- 一个显式选择、已经脱敏的宿主证据格式；
-- 配置失败、会话失败、目录注入失败、一致失败或证据不足中的一个真实状态；
-- 终端/JSON 结果和适合附在 GitHub Issue 中的 Markdown 证据摘要。
-
-不会增加 Dashboard、OAuth Debugger、安全评分、Registry 扫描、通用客户端模拟或宿主插件框架。具体决策见 [ADR 0003](docs/decisions/0003-host-differential-doctor.md)。
-
-Codex 健康基线已经通过。希望贡献真实宿主故障案例时，请按照[宿主差异证据采集指南](docs/host-evidence-guide.md)保存最小、脱敏且可对照的证据；原始截图、配置和日志应保存在被 Git 忽略的 `.local-cases/`，不要进入普通提交。
-
-## 环境要求
-
-运行项目只需要 Python 3.12+；Git 仅在克隆或贡献代码时需要。以下工具均为按需选项：
-
-- [GitHub CLI](https://cli.github.com/)：维护 Issue、PR、Actions 和 Release；运行 `mcp-lab` 不需要。
-- [uv](https://docs.astral.sh/uv/)：可用于更快地管理 Python 环境；当前 `venv + pip` 工作流仍受支持。
-- Node.js/npm：只在使用官方 MCP Inspector 等外部 Node.js 工具时需要。
-- Docker Desktop：仅在多服务编排、网络故障实验或容器复现时需要。
-
-更具体的用途和验收命令见[开发环境与工具链](docs/local-environment.md)。
-
-## 文档
-
-- [项目状态](PROJECT.md)
-- [持续进度](docs/PROGRESS.md)
-- [需求与竞品研究](docs/research.md)
-- [架构与状态模型](docs/architecture.md)
-- [关键决策](docs/decisions/0001-fixture-driven-observatory.md)
-- [0.2 多目标配置决策](docs/decisions/0002-multi-target-config.md)
-- [0.3 宿主差异诊断决策](docs/decisions/0003-host-differential-doctor.md)
-- [宿主差异证据采集指南](docs/host-evidence-guide.md)
-- [开发环境与工具链](docs/local-environment.md)
-- [0.1 项目复盘](docs/retrospective.md)
-- [版本变更](CHANGELOG.md)
-
-## 许可证
-
-[MIT](LICENSE)
+[MIT](https://github.com/CrAyoN-V587/mcp-interop-lab/blob/main/LICENSE)

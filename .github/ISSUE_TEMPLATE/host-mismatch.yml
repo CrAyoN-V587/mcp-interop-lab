@@ -1,0 +1,93 @@
+name: Host mismatch report
+description: Report a case where direct MCP probing succeeds but a real host fails
+title: "[Host mismatch] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping investigate host-specific MCP failures. Please use a disposable or already-public fixture when possible.
+
+        Do not include API keys, access tokens, cookies, private URLs, account identifiers, full local paths, or unredacted logs.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy and publication check
+      description: Confirm that the material in this report is safe to publish in a public issue.
+      options:
+        - label: I removed secrets, credentials, private identifiers, and sensitive local paths; the information is safe to publish.
+          required: true
+  - type: input
+    id: host
+    attributes:
+      label: Host and version
+      description: Name the host (for example, Codex, VS Code, or another MCP client) and its version.
+      placeholder: Codex Desktop 2026.08
+    validations:
+      required: true
+  - type: input
+    id: server
+    attributes:
+      label: MCP server and transport
+      description: Provide a public server/fixture name or a redacted description, plus stdio or Streamable HTTP.
+      placeholder: local healthy fixture — stdio
+    validations:
+      required: true
+  - type: textarea
+    id: direct_result
+    attributes:
+      label: Direct probe result
+      description: Include the redacted mcp-lab command and the compact result showing success.
+      render: text
+      placeholder: |
+        Command: mcp-lab check ... --format json
+        Result: reachable / modern_2026 / open / valid; tools=1
+    validations:
+      required: true
+  - type: textarea
+    id: host_result
+    attributes:
+      label: Host result
+      description: Describe the host-side failure, including the visible error or missing tool/resource/prompt.
+      placeholder: The host shows the server as connected, but the echo tool is not available in a new task.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: List the smallest sequence that reproduces the mismatch, including whether restarting or reloading changes it.
+      placeholder: |
+        1. Start the server with ...
+        2. Run the direct probe.
+        3. Add or reload the host configuration.
+        4. Open a new task and inspect the tool list.
+    validations:
+      required: true
+  - type: textarea
+    id: observation_window
+    attributes:
+      label: Observation time window
+      description: Give both timestamps with timezone and the elapsed time between the direct and host observations.
+      placeholder: Direct 2026-08-29 10:03 UTC+8; host 10:05 UTC+8; delta 2 minutes.
+    validations:
+      required: true
+  - type: textarea
+    id: topology
+    attributes:
+      label: Runtime topology
+      description: Describe where the host, MCP server, and direct probe ran (for example Windows host, WSL, container, or remote workspace).
+      placeholder: Codex Desktop and the direct probe ran on Windows; the stdio server used the same local Python environment.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Additional evidence and context
+      description: Add an optional redacted JSON/Markdown summary and relevant configuration shape (not secrets).
+      placeholder: Include only the minimum extra evidence needed to compare direct and host observations.
+  - type: textarea
+    id: recovery
+    attributes:
+      label: Recovery or workaround
+      description: Explain what restored the host integration, or say that no workaround is known.
+      placeholder: Restarting the host restored tool discovery; no configuration change was needed.
