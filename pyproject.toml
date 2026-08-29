@@ -4,16 +4,40 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mcp-interop-lab"
-version = "0.2.0.dev0"
+version = "0.2.0"
 description = "Fixture-driven MCP protocol diagnostics and catalog drift detection"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 authors = [{ name = "CrAyoN-V587" }]
+keywords = [
+  "mcp",
+  "model-context-protocol",
+  "diagnostics",
+  "interoperability",
+  "testing",
+  "catalog-drift",
+  "cli",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Software Development :: Testing",
+]
 dependencies = [
   "mcp>=2,<3",
   "typer>=0.16,<1",
 ]
+
+[project.urls]
+Homepage = "https://github.com/CrAyoN-V587/mcp-interop-lab"
+Repository = "https://github.com/CrAyoN-V587/mcp-interop-lab"
+Issues = "https://github.com/CrAyoN-V587/mcp-interop-lab/issues"
+Changelog = "https://github.com/CrAyoN-V587/mcp-interop-lab/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = [
